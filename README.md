@@ -6,7 +6,7 @@
 
 ## 🔗 Tester en ligne
 
-**https://<RENDER_URL>**
+**[https://klima-live.onrender.com](https://klima-live.onrender.com)**
 
 - **Démo en 1 clic :** cliquez sur **▶ Essayer la démo**. Une classe simulée de 25 étudiants rejoint la séance et un guide vous accompagne pas à pas.
 - Hébergement gratuit : le premier chargement peut prendre **~50 s** si le service était en veille.
