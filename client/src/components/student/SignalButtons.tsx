@@ -7,10 +7,13 @@ const OPTIONS: { level: SignalLevel; emoji: string; label: string; active: strin
   { level: 'lost', emoji: '🔴', label: 'Je suis perdu(e)', active: 'bg-signal-lost/15 ring-signal-lost', dot: 'bg-signal-lost' },
 ];
 
-export function SignalButtons({ current, slide }: { current: SignalLevel | null; slide: number }) {
+export function SignalButtons({ current, slide, prompt }: { current: SignalLevel | null; slide: number; prompt?: string }) {
   return (
-    <section aria-labelledby="signal-title" className="rounded-2xl bg-klima-white p-4 shadow-soft ring-1 ring-klima-line/70">
-      <h2 id="signal-title" className="text-xl">Où en êtes-vous sur cette slide ?</h2>
+    <section
+      aria-labelledby="signal-title"
+      className={`rounded-2xl bg-klima-white p-4 shadow-soft ring-1 ${prompt ? 'ring-2 ring-klima-mint' : 'ring-klima-line/70'}`}
+    >
+      <h2 id="signal-title" className="text-xl">{prompt ?? 'Où en êtes-vous sur cette slide ?'}</h2>
       <div className="mt-3 grid grid-cols-3 gap-2">
         {OPTIONS.map((o) => {
           const selected = current === o.level;

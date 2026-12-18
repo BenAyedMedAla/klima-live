@@ -48,6 +48,10 @@ export default {
           '0%': { backgroundColor: 'rgb(var(--klima-mint) / 0.55)' },
           '100%': { backgroundColor: 'rgb(var(--klima-white) / 1)' },
         },
+        rise: {
+          '0%': { opacity: '0', transform: 'translateY(10px) scale(0.99)' },
+          '100%': { opacity: '1', transform: 'translateY(0) scale(1)' },
+        },
         pop: {
           '0%': { opacity: '0', transform: 'translate(-50%, 8px) scale(0.98)' },
           '100%': { opacity: '1', transform: 'translate(-50%, 0) scale(1)' },
@@ -57,6 +61,7 @@ export default {
         softPulse: 'softPulse 1.8s ease-in-out infinite',
         flash: 'flash 2.2s ease-out',
         pop: 'pop 180ms ease-out',
+        rise: 'rise 420ms cubic-bezier(0.2, 0.8, 0.2, 1)',
       },
       backgroundImage: {
         'klima-gradient': 'linear-gradient(135deg, rgb(var(--klima-mint)), rgb(var(--klima-mint-soft)))',

@@ -65,6 +65,93 @@ export interface SlideHeat {
   difficultyRate: number;
 }
 
+// ---------- Quiz ----------
+
+export interface QuizSummary {
+  id: string;
+  slide: number;
+  question: string;
+}
+
+export interface TeacherQuizOption {
+  id: string;
+  text: string;
+  correct: boolean;
+  misconceptionLabel?: string;
+  count: number;
+}
+
+export interface TeacherQuizView {
+  quizId: string;
+  slide: number;
+  question: string;
+  options: TeacherQuizOption[];
+  explanation: string;
+  startedAt: number;
+  revealed: boolean;
+  answeredCount: number;
+}
+
+export interface StudentQuizView {
+  quizId: string;
+  question: string;
+  options: { id: string; text: string }[];
+  myAnswer: string | null;
+  revealed: boolean;
+  /** Seulement après correction */
+  correctOptionId?: string;
+  explanation?: string;
+}
+
+// ---------- Teaching Intelligence ----------
+
+export type InsightType = 'clarify' | 'silent_dropout' | 'recurring_question' | 'slide_difficult' | 'at_ease';
+export type InsightSeverity = 'critical' | 'warning' | 'info' | 'success';
+export type InsightConfidence = 'élevée' | 'moyenne' | 'faible';
+export type SignalKind = 'difficulty' | 'questions' | 'quiz';
+export type InsightStatus = 'active' | 'shared' | 'resolved' | 'dismissed';
+
+export interface EvidenceLine {
+  kind: SignalKind;
+  text: string;
+}
+
+export interface Insight {
+  id: string;
+  slide: number;
+  slideTitle: string;
+  type: InsightType;
+  severity: InsightSeverity;
+  title: string;
+  observation: string;
+  evidence: EvidenceLine[];
+  action: string;
+  suggestion: string;
+  misconceptionId?: string;
+  conceptId?: string;
+  relatedQuizId?: string;
+  confidence: InsightConfidence;
+  signalsCount: number;
+  signals: SignalKind[];
+}
+
+export interface InsightView extends Insight {
+  status: Exclude<InsightStatus, 'dismissed'>;
+  difficultyAtShare?: number;
+  sharedAt?: number;
+  /** Difficulté actuelle de la slide de l'insight (pour l'avant / après) */
+  currentDifficulty: number;
+  currentRespondents: number;
+}
+
+export interface SharedNote {
+  insightId: string;
+  slide: number;
+  title: string;
+  text: string;
+  at: number;
+}
+
 export interface TeacherState {
   code: string;
   course: Course;
@@ -75,9 +162,12 @@ export interface TeacherState {
   signals: SignalInfo[];
   /** Triées : non traitées d'abord, puis votes décroissants, puis plus récentes */
   questions: QuestionForTeacher[];
-  quizzes: unknown[];
+  availableQuizzes: QuizSummary[];
+  activeQuiz: TeacherQuizView | null;
   currentSlideStats: SlideStats;
   slideHeatmap: SlideHeat[];
+  insights: InsightView[];
+  sharedNote: SharedNote | null;
 }
 
 export interface StudentState {
@@ -88,6 +178,9 @@ export interface StudentState {
   me: { id: string; name: string };
   mySignal: SignalLevel | null;
   questions: QuestionForStudent[];
+  activeQuiz: StudentQuizView | null;
+  /** Explication partagée par le professeur pour la slide courante */
+  sharedNote: SharedNote | null;
 }
 
 export type Ack<T> = (res: T) => void;
@@ -98,6 +191,13 @@ export interface ClientToServerEvents {
   'teacher:goto': (p: { slide: number }) => void;
   'teacher:setTotalSlides': (p: { total: number }) => void;
   'teacher:answerQuestion': (p: { questionId: string }) => void;
+  'teacher:launchQuiz': (p: { quizId: string }) => void;
+  'teacher:revealQuiz': () => void;
+  'teacher:closeQuiz': () => void;
+  'teacher:shareInsight': (p: { insightId: string }) => void;
+  'teacher:dismissInsight': (p: { insightId: string }) => void;
+  'teacher:clearSharedNote': () => void;
+  'student:answerQuiz': (p: { optionId: string }) => void;
   'student:signal': (p: { level: SignalLevel }) => void;
   'student:question': (p: { text: string }, ack: Ack<{ ok: boolean; error?: string }>) => void;
   'student:upvote': (p: { questionId: string }) => void;

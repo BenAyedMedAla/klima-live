@@ -6,11 +6,14 @@ import { socket } from '../lib/socket';
 import { useConnected } from '../lib/useConnected';
 import { Brand } from '../components/Logo';
 import { Button } from '../components/Button';
-import { ErrorCard, Placeholder } from '../components/Card';
+import { ErrorCard } from '../components/Card';
 import { ConnectionPill } from '../components/ConnectionPill';
 import { PdfDocument, SlideView, ThumbStrip } from '../components/Pdf';
 import { ComprehensionPanel } from '../components/teacher/ComprehensionPanel';
 import { QuestionsPanel } from '../components/teacher/QuestionsPanel';
+import { QuizPanel } from '../components/teacher/QuizPanel';
+import { InsightCard } from '../components/teacher/InsightCard';
+import { useTitleFlash } from '../lib/useTitleFlash';
 
 export default function TeacherPage() {
   const code = (useParams().code ?? '').toUpperCase();
@@ -44,6 +47,7 @@ export default function TeacherPage() {
 
   const heat = useMemo(() => new Map((state?.slideHeatmap ?? []).map((h) => [h.slide, h])), [state?.slideHeatmap]);
   const total = pages || state?.totalSlides || 0;
+  useTitleFlash((state?.insights ?? []).filter((i) => i.status === 'active').map((i) => i.id));
   const current = state?.currentSlide ?? 1;
 
   // Cible optimiste : les appuis rapides s'enchaînent sans attendre l'écho du serveur.
@@ -120,6 +124,14 @@ export default function TeacherPage() {
 
         {/* Panneau latéral */}
         <aside className="min-h-0 space-y-4 overflow-y-auto border-l border-klima-line bg-klima-white p-5">
+          <InsightCard
+            insights={state.insights}
+            currentSlide={current}
+            canLaunchQuiz={!state.activeQuiz}
+            sharedInsightId={state.sharedNote?.insightId ?? null}
+            onGoto={goto}
+          />
+
           <section className="rounded-2xl bg-klima-navy p-5 text-klima-white">
             <div className="flex items-center justify-between gap-3">
               <div>
@@ -149,9 +161,8 @@ export default function TeacherPage() {
             )}
           </section>
 
-          <Placeholder title="Insight pédagogique" hint="Bientôt : une recommandation en direct quand la classe décroche." />
-
           <ComprehensionPanel stats={state.currentSlideStats} slide={current} />
+          <QuizPanel active={state.activeQuiz} available={state.availableQuizzes} slide={current} totalStudents={online} />
           <QuestionsPanel questions={state.questions} slide={current} />
 
           <section aria-labelledby="students-title">
@@ -175,7 +186,6 @@ export default function TeacherPage() {
             )}
           </section>
 
-          <Placeholder title="Quiz" hint="Lancez un quiz éclair et voyez les réponses en direct." />
         </aside>
       </div>
     </div>

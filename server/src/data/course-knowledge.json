@@ -1,0 +1,513 @@
+{
+  "courseId": "article29",
+  "title": "Finance durable — Article 29 LEC",
+  "note": "Base de connaissances pédagogique rédigée à partir du support Klima School. Les numéros de slide correspondent aux pages du PDF (1 = couverture). Chaque mauvaise réponse de quiz est reliée à une confusion (misconception) pour que le moteur Teaching Intelligence puisse produire un insight précis.",
+  "slides": {
+    "3": {
+      "title": "Rappel du cours précédent",
+      "concepts": [
+        { "id": "plan_ue", "label": "Plan d'action de l'UE (finance durable)", "keywords": ["plan d'action", "union europeenne", "ue", "commission"] },
+        { "id": "accord_paris", "label": "Accord de Paris", "keywords": ["accord de paris", "2 degres", "1,5", "cop21"] }
+      ],
+      "misconceptions": [],
+      "quiz": []
+    },
+    "4": {
+      "title": "Article 29 LEC : objectif et champ d'application",
+      "concepts": [
+        { "id": "lec", "label": "Loi Énergie Climat (2019) et décret 2021", "keywords": ["loi energie climat", "lec", "decret", "2019", "2021"] },
+        { "id": "perimetre", "label": "Entités concernées (SGP, fonds > 500 M€)", "keywords": ["sgp", "societe de gestion", "500", "encours", "fonds", "perimetre", "qui est concerne", "concerne"] },
+        { "id": "lien_sfdr", "label": "Articulation avec SFDR et la Taxonomie", "keywords": ["sfdr", "taxonomie", "europeen", "reglement", "difference", "articulation"] },
+        { "id": "comply_explain", "label": "Principe « comply or explain »", "keywords": ["comply", "explain", "se conformer", "expliquer", "obligatoire", "sanction"] }
+      ],
+      "misconceptions": [
+        {
+          "id": "lec_remplace_sfdr",
+          "label": "Croire que l'Article 29 LEC remplace SFDR",
+          "concepts": ["lien_sfdr"],
+          "observation": "Plusieurs étudiants pensent que l'Article 29 LEC se substitue au règlement européen SFDR.",
+          "action": "Clarifier en 1 minute que l'Article 29 COMPLÈTE SFDR : il ajoute des exigences françaises (climat, biodiversité) sans remplacer le cadre européen.",
+          "suggestion": "« SFDR, c'est le socle européen commun. L'Article 29, c'est l'étage français construit dessus : il reprend SFDR et ajoute des exigences spécifiques, notamment sur le climat et la biodiversité. »"
+        },
+        {
+          "id": "comply_explain_facultatif",
+          "label": "Croire que « comply or explain » rend le reporting facultatif",
+          "concepts": ["comply_explain"],
+          "observation": "Une partie de la classe comprend « comply or explain » comme une dispense de publication.",
+          "action": "Préciser que l'entité peut ne pas se conformer à une exigence, mais doit alors expliquer pourquoi ET assurer un suivi : ce n'est pas une option de sortie.",
+          "suggestion": "« Ne pas publier un indicateur est possible, mais il faut justifier publiquement ce choix et montrer comment on compte y remédier. Le silence, lui, n'est jamais une option. »"
+        },
+        {
+          "id": "perimetre_seuil",
+          "label": "Confusion sur le seuil des 500 M€",
+          "concepts": ["perimetre"],
+          "observation": "Le seuil de 500 M€ d'encours et les entités qu'il vise ne sont pas clairs pour une partie de la classe.",
+          "action": "Reprendre le schéma : toutes les SGP publient un socle commun ; au-delà de 500 M€, les exigences s'élargissent, et les fonds > 500 M€ publient un rapport dédié.",
+          "suggestion": "« Pensez à des étages : toutes les SGP françaises publient la démarche générale ; plus elles sont grosses (> 500 M€), plus elles en disent — jusqu'à un rapport dédié par fonds. »"
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q4_1",
+          "question": "Quelle est la relation entre l'Article 29 LEC et le règlement SFDR ?",
+          "options": [
+            { "id": "a", "text": "L'Article 29 LEC complète SFDR avec des exigences françaises", "correct": true },
+            { "id": "b", "text": "L'Article 29 LEC remplace SFDR en France", "misconception": "lec_remplace_sfdr" },
+            { "id": "c", "text": "Ils sont indépendants et ne se recoupent pas", "misconception": "lec_remplace_sfdr" },
+            { "id": "d", "text": "SFDR est une transposition de l'Article 29 LEC", "misconception": "lec_remplace_sfdr" }
+          ],
+          "explanation": "L'Article 29 coordonne la réglementation française avec SFDR et la Taxonomie : il complète SFDR, notamment sur les risques de durabilité, le climat et la biodiversité."
+        },
+        {
+          "id": "q4_2",
+          "question": "Que signifie le principe « comply or explain » ?",
+          "options": [
+            { "id": "a", "text": "Respecter l'exigence, ou expliquer pourquoi on ne le fait pas et en assurer le suivi", "correct": true },
+            { "id": "b", "text": "Le reporting devient facultatif pour les petites entités", "misconception": "comply_explain_facultatif" },
+            { "id": "c", "text": "L'entité choisit librement les points qu'elle publie", "misconception": "comply_explain_facultatif" },
+            { "id": "d", "text": "L'AMF explique aux entités comment se conformer", "misconception": "comply_explain_facultatif" }
+          ],
+          "explanation": "L'entité peut ne pas se conformer totalement, à condition d'en expliquer les raisons et d'en effectuer le suivi."
+        }
+      ]
+    },
+    "5": {
+      "title": "Contenu des rapports 29 LEC (les 9 points)",
+      "concepts": [
+        { "id": "neuf_points", "label": "Les 9 rubriques du rapport", "keywords": ["9 points", "neuf", "rubrique", "contenu", "structure", "rapport"] },
+        { "id": "perimetre", "label": "Quelle entité publie quoi", "keywords": ["toutes entites", "500", "opc", "mandat", "bilan", "seuil"] }
+      ],
+      "misconceptions": [
+        {
+          "id": "tout_pour_tous",
+          "label": "Croire que les 9 points s'appliquent à toutes les entités",
+          "concepts": ["perimetre", "neuf_points"],
+          "observation": "Plusieurs étudiants pensent que toutes les entités doivent publier les 9 points.",
+          "action": "Montrer le schéma par couches : seul le point 1° concerne toutes les entités ; les points 2° à 9° visent les entités > 500 M€ ; les points 6° à 9° s'appliquent aussi aux OPC et mandats > 500 M€.",
+          "suggestion": "« Lisez le schéma comme des poupées russes : le point 1 pour tout le monde, puis le reste à partir de 500 M€ d'encours ou de bilan. »"
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q5_1",
+          "question": "Quelle rubrique concerne TOUTES les entités, quelle que soit leur taille ?",
+          "options": [
+            { "id": "a", "text": "1° Démarche générale de l'entité", "correct": true },
+            { "id": "b", "text": "6° Alignement sur l'Accord de Paris", "misconception": "tout_pour_tous" },
+            { "id": "c", "text": "8° Gestion des risques climatiques et biodiversité", "misconception": "tout_pour_tous" },
+            { "id": "d", "text": "Les 9 rubriques s'appliquent à toutes les entités", "misconception": "tout_pour_tous" }
+          ],
+          "explanation": "Seule la démarche générale (1°) s'applique à toutes les entités ; les autres points visent les entités et produits au-delà de 500 M€."
+        }
+      ]
+    },
+    "6": {
+      "title": "1° Démarche générale de l'entité",
+      "concepts": [
+        { "id": "art8_art9", "label": "Produits Article 8 / Article 9 SFDR", "keywords": ["article 8", "article 9", "art 8", "art 9", "art. 8", "art. 9", "light green", "dark green", "classification"] },
+        { "id": "info_clients", "label": "Information des souscripteurs", "keywords": ["client", "souscripteur", "informer", "frequence"] },
+        { "id": "labels", "label": "Chartes, codes, initiatives, labels", "keywords": ["label", "charte", "initiative", "isr", "greenfin", "pri"] }
+      ],
+      "misconceptions": [
+        {
+          "id": "art8_art9_confusion",
+          "label": "Confusion entre produits Article 8 et Article 9",
+          "concepts": ["art8_art9"],
+          "observation": "La classe confond les produits Article 8 et Article 9 SFDR.",
+          "action": "Prendre 2 minutes pour poser la distinction : l'Article 8 PROMEUT des caractéristiques E/S, l'Article 9 a un OBJECTIF d'investissement durable.",
+          "suggestion": "« Un fonds Article 8 dit : je prends en compte l'environnement et le social. Un fonds Article 9 dit : mon objectif même, c'est l'investissement durable — par exemple financer la transition énergétique. »"
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q6_1",
+          "question": "Un fonds dont l'objectif est l'investissement durable relève de :",
+          "options": [
+            { "id": "a", "text": "L'Article 9 SFDR", "correct": true },
+            { "id": "b", "text": "L'Article 8 SFDR", "misconception": "art8_art9_confusion" },
+            { "id": "c", "text": "L'Article 6 SFDR", "misconception": "art8_art9_confusion" },
+            { "id": "d", "text": "L'Article 29 LEC uniquement", "misconception": "art8_art9_confusion" }
+          ],
+          "explanation": "L'Article 9 vise les produits ayant un objectif d'investissement durable ; l'Article 8 vise ceux qui promeuvent des caractéristiques environnementales ou sociales."
+        }
+      ]
+    },
+    "7": {
+      "title": "2° Moyens internes",
+      "concepts": [
+        { "id": "ressources", "label": "Ressources humaines, techniques et financières ESG", "keywords": ["etp", "equivalent temps plein", "budget", "ressource", "donnees", "prestataire", "fournisseur"] },
+        { "id": "capacites", "label": "Renforcement des capacités internes", "keywords": ["formation", "communication", "capacite", "competence"] }
+      ],
+      "misconceptions": [
+        {
+          "id": "moyens_qualitatifs",
+          "label": "Croire qu'une description qualitative suffit",
+          "concepts": ["ressources"],
+          "observation": "Les étudiants pensent qu'il suffit de citer « une équipe ESG » pour décrire les moyens internes.",
+          "action": "Insister sur les indicateurs attendus : % d'ETP dédiés à l'ESG, budgets en € et en % des encours, recours à des prestataires de données.",
+          "suggestion": "« Écrire “nous avons une équipe ESG” ne suffit pas : on attend des chiffres, par exemple 8 % des ETP et 0,02 % des encours consacrés aux données ESG. »"
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q7_1",
+          "question": "Quel indicateur est attendu pour décrire les moyens internes ?",
+          "options": [
+            { "id": "a", "text": "La part des ETP participant à la prise en compte des critères ESG", "correct": true },
+            { "id": "b", "text": "Une simple mention de l'existence d'une équipe ESG", "misconception": "moyens_qualitatifs" },
+            { "id": "c", "text": "Le nombre de fonds labellisés ISR", "misconception": "moyens_qualitatifs" },
+            { "id": "d", "text": "La performance financière des fonds ESG", "misconception": "moyens_qualitatifs" }
+          ],
+          "explanation": "Le point 2° attend des indicateurs : % d'ETP, budgets données ESG en € et en %, investissements en recherche, recours à des prestataires."
+        }
+      ]
+    },
+    "8": {
+      "title": "3° Gouvernance",
+      "concepts": [
+        { "id": "competences_gouv", "label": "Compétences ESG des instances de gouvernance", "keywords": ["gouvernance", "conseil", "competence", "fit and proper", "fit & proper", "direction"] },
+        { "id": "remuneration", "label": "Rémunération et risques de durabilité (art. 5 SFDR)", "keywords": ["remuneration", "salaire", "bonus", "variable", "article 5"] }
+      ],
+      "misconceptions": [
+        {
+          "id": "gouv_vs_engagement",
+          "label": "Confondre gouvernance interne et engagement actionnarial",
+          "concepts": ["competences_gouv"],
+          "observation": "Des étudiants mélangent la gouvernance de la SGP elle-même et son action d'actionnaire auprès des entreprises.",
+          "action": "Distinguer : le point 3° parle de la gouvernance DE la SGP (son conseil, ses rémunérations) ; le point 4° parle de son influence SUR les entreprises investies.",
+          "suggestion": "« Point 3 : on regarde dans le miroir — mon conseil est-il compétent en ESG ? Point 4 : on regarde par la fenêtre — comment j'influence les entreprises dans lesquelles j'investis. »"
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q8_1",
+          "question": "Le point 3° « Gouvernance » porte sur :",
+          "options": [
+            { "id": "a", "text": "Les compétences ESG et la rémunération au sein de la SGP elle-même", "correct": true },
+            { "id": "b", "text": "Les votes de la SGP aux assemblées générales des entreprises", "misconception": "gouv_vs_engagement" },
+            { "id": "c", "text": "Le dialogue avec les entreprises investies", "misconception": "gouv_vs_engagement" },
+            { "id": "d", "text": "La notation ESG de la gouvernance des émetteurs", "misconception": "gouv_vs_engagement" }
+          ],
+          "explanation": "Le point 3° concerne la gouvernance interne : connaissances des instances, politique de rémunération, intégration ESG au règlement intérieur."
+        }
+      ]
+    },
+    "9": {
+      "title": "4° Stratégie d'engagement et politique de vote",
+      "concepts": [
+        { "id": "engagement", "label": "Stratégie d'engagement auprès des émetteurs", "keywords": ["engagement", "dialogue", "emetteur", "entreprise"] },
+        { "id": "vote", "label": "Politique de vote en assemblée générale", "keywords": ["vote", "assemblee", "ag", "resolution"] },
+        { "id": "desengagement", "label": "Désengagement sectoriel", "keywords": ["desengagement", "exclusion", "sortie", "secteur", "desinvestir"] }
+      ],
+      "misconceptions": [
+        {
+          "id": "engagement_vs_exclusion",
+          "label": "Confondre engagement et exclusion",
+          "concepts": ["engagement", "desengagement"],
+          "observation": "La classe assimile l'engagement actionnarial au fait d'exclure des entreprises du portefeuille.",
+          "action": "Expliquer que l'engagement consiste à rester investi pour influencer (dialogue, vote) ; le désengagement est le levier ultime, quand le dialogue échoue.",
+          "suggestion": "« S'engager, c'est rester à la table pour faire bouger l'entreprise : dialogue, votes en AG. Se désengager, c'est quitter la table. Le rapport doit présenter les deux et expliquer comment on passe de l'un à l'autre. »"
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q9_1",
+          "question": "Dans le rapport, la stratégie d'engagement désigne principalement :",
+          "options": [
+            { "id": "a", "text": "Le dialogue avec les émetteurs et l'exercice des droits de vote", "correct": true },
+            { "id": "b", "text": "L'exclusion des entreprises les plus polluantes", "misconception": "engagement_vs_exclusion" },
+            { "id": "c", "text": "La revente des titres des entreprises controversées", "misconception": "engagement_vs_exclusion" },
+            { "id": "d", "text": "Les engagements climat signés par la SGP", "misconception": "engagement_vs_exclusion" }
+          ],
+          "explanation": "Le point 4° couvre le périmètre d'engagement, la politique de vote, leur bilan, et les décisions éventuelles de désengagement sectoriel."
+        }
+      ]
+    },
+    "10": {
+      "title": "5° Taxonomie européenne et combustibles fossiles",
+      "concepts": [
+        { "id": "alignement_taxo", "label": "Part des encours alignés sur la Taxonomie", "keywords": ["taxonomie", "aligne", "alignement", "critere d'examen technique", "examen technique"] },
+        { "id": "eligibilite", "label": "Éligibilité vs alignement", "keywords": ["eligible", "eligibilite", "difference"] },
+        { "id": "fossiles", "label": "Part des encours dans les combustibles fossiles", "keywords": ["fossile", "charbon", "petrole", "gaz", "hydrocarbure"] },
+        { "id": "donnees_estimees", "label": "Données estimées vs réelles", "keywords": ["estime", "estimee", "reelle", "donnee", "methodologie", "double comptage"] }
+      ],
+      "misconceptions": [
+        {
+          "id": "eligible_vs_aligne",
+          "label": "Confusion entre activité éligible et activité alignée",
+          "concepts": ["alignement_taxo", "eligibilite"],
+          "observation": "Une majorité d'étudiants confond éligibilité et alignement à la Taxonomie.",
+          "action": "Prendre 2 minutes : éligible = l'activité figure dans la liste de la Taxonomie ; alignée = elle respecte en plus les critères d'examen technique. Le point 5° demande la part ALIGNÉE.",
+          "suggestion": "« Fabriquer des voitures électriques est éligible : l'activité est dans la liste. Elle n'est alignée que si elle respecte les seuils techniques et ne cause pas de préjudice important aux autres objectifs. Éligible, c'est être sur la liste ; aligné, c'est réussir l'examen. »"
+        },
+        {
+          "id": "donnees_estimees_ignorees",
+          "label": "Oublier de distinguer données estimées et données réelles",
+          "concepts": ["donnees_estimees"],
+          "observation": "Les étudiants ne voient pas pourquoi le rapport doit distinguer données estimées et données réelles.",
+          "action": "Expliquer l'enjeu de fiabilité : un indicateur basé à 80 % sur des estimations ne se lit pas comme un indicateur reporté par les entreprises.",
+          "suggestion": "« Un taux d'alignement de 12 % n'a pas la même valeur s'il est mesuré ou estimé par un fournisseur de données. Le lecteur doit savoir sur quoi repose le chiffre. »"
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q10_1",
+          "question": "Le point 5° demande de publier la part des encours :",
+          "options": [
+            { "id": "a", "text": "Alignés sur la Taxonomie, c'est-à-dire respectant les critères d'examen technique", "correct": true },
+            { "id": "b", "text": "Éligibles à la Taxonomie, quel que soit le respect des critères", "misconception": "eligible_vs_aligne" },
+            { "id": "c", "text": "Investis dans des fonds Article 9", "misconception": "eligible_vs_aligne" },
+            { "id": "d", "text": "Labellisés Greenfin", "misconception": "eligible_vs_aligne" }
+          ],
+          "explanation": "Le texte vise les activités en conformité avec les critères d'examen technique, donc l'alignement, et non la simple éligibilité."
+        }
+      ]
+    },
+    "11": {
+      "title": "6° Alignement sur l'Accord de Paris",
+      "concepts": [
+        { "id": "objectif_2030", "label": "Objectif quantitatif à horizon 2030, révisé tous les 5 ans", "keywords": ["2030", "2050", "cinq ans", "5 ans", "objectif", "horizon"] },
+        { "id": "absolu_intensite", "label": "Valeur absolue vs intensité", "keywords": ["absolu", "intensite", "tonne", "chiffre d'affaires", "par million"] },
+        { "id": "snbc", "label": "Stratégie nationale bas-carbone", "keywords": ["snbc", "bas-carbone", "bas carbone", "strategie nationale"] },
+        { "id": "temperature", "label": "Hausse de température implicite", "keywords": ["temperature", "degre", "2 degres", "1,5"] }
+      ],
+      "misconceptions": [
+        {
+          "id": "absolu_vs_intensite",
+          "label": "Confusion entre émissions en valeur absolue et en intensité",
+          "concepts": ["absolu_intensite"],
+          "observation": "Les étudiants confondent un objectif en valeur absolue et un objectif en intensité carbone.",
+          "action": "Illustrer par un exemple chiffré : l'intensité peut baisser alors que les émissions totales augmentent.",
+          "suggestion": "« Une entreprise double son chiffre d'affaires et ses émissions augmentent de 50 %. Son intensité carbone baisse, mais elle émet plus en valeur absolue. C'est pourquoi le texte demande de préciser le type d'objectif retenu. »"
+        },
+        {
+          "id": "objectif_fige",
+          "label": "Croire que l'objectif climat est fixé une fois pour toutes",
+          "concepts": ["objectif_2030"],
+          "observation": "La classe pense que l'objectif d'alignement est figé jusqu'en 2050.",
+          "action": "Rappeler la mécanique : un objectif quantitatif à horizon 2030, révisé tous les cinq ans jusqu'en 2050, au plus tard cinq ans avant son échéance.",
+          "suggestion": "« L'objectif fonctionne comme des étapes : un cap 2030, puis une révision tous les cinq ans jusqu'en 2050. »"
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q11_1",
+          "question": "Un portefeuille dont l'intensité carbone baisse :",
+          "options": [
+            { "id": "a", "text": "Peut quand même voir ses émissions totales augmenter", "correct": true },
+            { "id": "b", "text": "Réduit forcément ses émissions totales", "misconception": "absolu_vs_intensite" },
+            { "id": "c", "text": "Est automatiquement aligné sur l'Accord de Paris", "misconception": "absolu_vs_intensite" },
+            { "id": "d", "text": "N'a plus besoin de publier ses émissions absolues", "misconception": "absolu_vs_intensite" }
+          ],
+          "explanation": "L'intensité rapporte les émissions à une activité (ex. chiffre d'affaires). Si l'activité croît plus vite que les émissions, l'intensité baisse alors que le volume émis augmente."
+        },
+        {
+          "id": "q11_2",
+          "question": "L'objectif d'alignement Accord de Paris est fixé :",
+          "options": [
+            { "id": "a", "text": "À horizon 2030, puis revu tous les cinq ans jusqu'en 2050", "correct": true },
+            { "id": "b", "text": "Une seule fois, pour 2050", "misconception": "objectif_fige" },
+            { "id": "c", "text": "Chaque année, sans horizon de long terme", "misconception": "objectif_fige" },
+            { "id": "d", "text": "Librement, sans horizon imposé", "misconception": "objectif_fige" }
+          ],
+          "explanation": "Le texte prévoit un objectif quantitatif à horizon 2030, revu tous les cinq ans jusqu'à horizon 2050."
+        }
+      ]
+    },
+    "13": {
+      "title": "6° Accord de Paris (suite) : sortie du charbon et des hydrocarbures",
+      "concepts": [
+        { "id": "sortie_fossiles", "label": "Sortie progressive du charbon et des hydrocarbures non conventionnels", "keywords": ["charbon", "non conventionnel", "hydrocarbure", "sortie", "calendrier", "schiste"] }
+      ],
+      "misconceptions": [
+        {
+          "id": "sortie_immediate",
+          "label": "Croire que la sortie des fossiles doit être immédiate",
+          "concepts": ["sortie_fossiles"],
+          "observation": "Des étudiants pensent que le texte impose une sortie immédiate du charbon.",
+          "action": "Préciser que le texte demande de décrire les politiques de sortie PROGRESSIVE, avec un calendrier et la part des encours couverte.",
+          "suggestion": "« Le texte n'interdit rien du jour au lendemain : il oblige à être transparent sur le calendrier de sortie et sur la part des encours concernée. »"
+        }
+      ],
+      "quiz": []
+    },
+    "14": {
+      "title": "7° Alignement biodiversité",
+      "concepts": [
+        { "id": "cdb", "label": "Convention sur la diversité biologique (1992)", "keywords": ["convention", "diversite biologique", "cdb", "1992", "rio"] },
+        { "id": "pressions_ipbes", "label": "Les pressions sur la biodiversité (IPBES)", "keywords": ["pression", "ipbes", "impact", "artificialisation", "surexploitation", "pollution", "especes envahissantes", "espece"] },
+        { "id": "empreinte", "label": "Indicateur d'empreinte biodiversité", "keywords": ["empreinte", "indicateur", "msa", "mesure"] },
+        { "id": "chaine_valeur", "label": "Périmètre de la chaîne de valeur (scopes)", "keywords": ["chaine de valeur", "scope", "fournisseur", "rang"] }
+      ],
+      "misconceptions": [
+        {
+          "id": "biodiv_egal_climat",
+          "label": "Réduire la biodiversité à une question climatique",
+          "concepts": ["pressions_ipbes"],
+          "observation": "Plusieurs étudiants considèrent que la biodiversité est couverte dès lors que le climat l'est.",
+          "action": "Lister les 5 pressions IPBES : le changement climatique n'en est qu'une parmi cinq.",
+          "suggestion": "« Le climat n'est qu'une des cinq grandes pressions sur la biodiversité. Il y a aussi l'artificialisation des milieux, la surexploitation des ressources, la pollution et les espèces envahissantes. Une forêt peut disparaître sous l'effet d'un projet immobilier, sans aucun lien avec le CO₂. »"
+        },
+        {
+          "id": "biodiv_qualitatif",
+          "label": "Croire qu'un engagement qualitatif suffit sur la biodiversité",
+          "concepts": ["empreinte"],
+          "observation": "La classe ne voit pas pourquoi un indicateur d'empreinte biodiversité est demandé.",
+          "action": "Expliquer que le texte attend des objectifs à 2030 et la mention d'un indicateur d'empreinte pour mesurer le respect des objectifs internationaux.",
+          "suggestion": "« Dire “nous protégeons la biodiversité” ne se vérifie pas. Un indicateur d'empreinte permet de suivre une trajectoire chiffrée, comme on le fait pour le carbone. »"
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q14_1",
+          "question": "Parmi ces propositions, laquelle N'EST PAS l'une des grandes pressions sur la biodiversité identifiées par l'IPBES ?",
+          "options": [
+            { "id": "a", "text": "La hausse des taux d'intérêt", "correct": true },
+            { "id": "b", "text": "L'artificialisation des milieux naturels", "misconception": "biodiv_egal_climat" },
+            { "id": "c", "text": "La surexploitation des ressources", "misconception": "biodiv_egal_climat" },
+            { "id": "d", "text": "Les espèces exotiques envahissantes", "misconception": "biodiv_egal_climat" }
+          ],
+          "explanation": "Les cinq pressions sont le changement d'usage des terres et des mers, la surexploitation, le changement climatique, la pollution et les espèces envahissantes."
+        }
+      ]
+    },
+    "15": {
+      "title": "8° Gestion des risques de durabilité",
+      "demoScenario": true,
+      "concepts": [
+        { "id": "risque_physique", "label": "Risques physiques", "keywords": ["physique", "inondation", "secheresse", "canicule", "tempete", "catastrophe", "evenement climatique", "incendie", "montee des eaux"] },
+        { "id": "risque_transition", "label": "Risques de transition", "keywords": ["transition", "reglementation", "taxe carbone", "prix du carbone", "politique publique", "technologie", "actif echoue", "stranded"] },
+        { "id": "risque_contentieux", "label": "Risques de contentieux / responsabilité", "keywords": ["contentieux", "responsabilite", "proces", "juridique", "plainte", "litige", "greenwashing"] },
+        { "id": "horizon_temps", "label": "Horizon de temps (court, moyen, long terme — TCFD)", "keywords": ["horizon", "court terme", "long terme", "tcfd", "temps"] }
+      ],
+      "misconceptions": [
+        {
+          "id": "physique_vs_transition",
+          "label": "Confusion entre risques physiques et risques de transition",
+          "concepts": ["risque_physique", "risque_transition"],
+          "observation": "Une majorité d'étudiants rencontre des difficultés à distinguer les risques physiques des risques de transition.",
+          "action": "Prendre 2 minutes pour illustrer la différence avec un exemple concret avant de continuer.",
+          "suggestion": "« Un événement climatique extrême peut endommager une infrastructure : c'est un risque physique. Une nouvelle réglementation carbone peut augmenter les coûts d'une entreprise : c'est un risque de transition. Le premier vient de la nature, le second de la réponse de la société au changement climatique. »"
+        },
+        {
+          "id": "contentieux_vs_transition",
+          "label": "Confusion entre risque de contentieux et risque de transition",
+          "concepts": ["risque_contentieux", "risque_transition"],
+          "observation": "Le risque de contentieux est souvent rangé à tort parmi les risques de transition.",
+          "action": "Présenter le risque de contentieux comme une troisième catégorie, liée à la mise en cause juridique de l'entité.",
+          "suggestion": "« Une association attaque en justice un groupe pétrolier pour inaction climatique : ce n'est ni une inondation ni une nouvelle loi, c'est un risque de contentieux, que le texte cite comme une catégorie à part. »"
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q15_1",
+          "question": "Une nouvelle taxe carbone augmente fortement les coûts d'un cimentier en portefeuille. Il s'agit d'un :",
+          "options": [
+            { "id": "a", "text": "Risque de transition", "correct": true },
+            { "id": "b", "text": "Risque physique", "misconception": "physique_vs_transition" },
+            { "id": "c", "text": "Risque de contentieux", "misconception": "contentieux_vs_transition" },
+            { "id": "d", "text": "Risque de gouvernance", "misconception": "physique_vs_transition" }
+          ],
+          "explanation": "Les risques de transition naissent des évolutions induites par la transition écologique : réglementation, prix du carbone, technologies, comportements de marché."
+        },
+        {
+          "id": "q15_2",
+          "question": "Des inondations répétées endommagent les usines d'une entreprise en portefeuille. Il s'agit d'un :",
+          "options": [
+            { "id": "a", "text": "Risque physique", "correct": true },
+            { "id": "b", "text": "Risque de transition", "misconception": "physique_vs_transition" },
+            { "id": "c", "text": "Risque de contentieux", "misconception": "contentieux_vs_transition" },
+            { "id": "d", "text": "Risque de marché", "misconception": "physique_vs_transition" }
+          ],
+          "explanation": "Les risques physiques désignent l'exposition aux conséquences physiques des facteurs environnementaux, comme le changement climatique ou la perte de biodiversité."
+        }
+      ]
+    },
+    "16": {
+      "title": "8° Gestion des risques (suite) : plan d'action et impact financier",
+      "concepts": [
+        { "id": "plan_action", "label": "Plan d'action pour réduire l'exposition", "keywords": ["plan d'action", "reduire", "exposition", "mesure"] },
+        { "id": "impact_financier", "label": "Estimation quantitative de l'impact financier", "keywords": ["impact financier", "valorisation", "quantitatif", "quantitative", "estimation", "chiffrer"] }
+      ],
+      "misconceptions": [
+        {
+          "id": "quantif_obligatoire_impossible",
+          "label": "Croire que l'impact financier doit toujours être chiffré",
+          "concepts": ["impact_financier"],
+          "observation": "Des étudiants pensent qu'une estimation chiffrée de l'impact financier est toujours exigée.",
+          "action": "Préciser qu'une description qualitative est acceptée si l'entité explique les difficultés rencontrées et les mesures envisagées pour quantifier à terme.",
+          "suggestion": "« Le chiffrage est l'objectif, mais il repose sur des modèles complexes. À défaut, on peut décrire qualitativement, à condition d'expliquer pourquoi on ne chiffre pas encore et comment on compte y arriver : c'est l'esprit “comply or explain”. »"
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q16_1",
+          "question": "Si une SGP ne parvient pas à chiffrer l'impact financier de ses risques ESG :",
+          "options": [
+            { "id": "a", "text": "Elle peut publier une description qualitative en expliquant les difficultés et les mesures envisagées", "correct": true },
+            { "id": "b", "text": "Elle est en infraction et doit cesser de publier", "misconception": "quantif_obligatoire_impossible" },
+            { "id": "c", "text": "Elle peut ne rien publier sur ce point", "misconception": "quantif_obligatoire_impossible" },
+            { "id": "d", "text": "Elle doit utiliser le modèle imposé par l'AMF", "misconception": "quantif_obligatoire_impossible" }
+          ],
+          "explanation": "Le texte prévoit qu'en cas de déclaration qualitative, l'entité décrit les difficultés rencontrées et les mesures envisagées pour apprécier quantitativement l'impact."
+        }
+      ]
+    },
+    "18": {
+      "title": "Illustration : le reporting biodiversité en pratique (Ethifinance)",
+      "concepts": [
+        { "id": "pratique_marche", "label": "État des pratiques de reporting biodiversité", "keywords": ["72", "pourcentage", "etablissement", "ethifinance", "pratique", "publient"] },
+        { "id": "comply_explain", "label": "Comply or explain dans la pratique", "keywords": ["comply", "explain", "plan d'amelioration"] }
+      ],
+      "misconceptions": [
+        {
+          "id": "reporting_mature",
+          "label": "Surestimer la maturité du reporting biodiversité",
+          "concepts": ["pratique_marche"],
+          "observation": "La classe surestime la maturité du marché sur le reporting biodiversité.",
+          "action": "S'appuyer sur le chiffre clé : 72 % des établissements étudiés ne publient pas d'analyse de leur contribution à la réduction des pressions sur la biodiversité.",
+          "suggestion": "« Seuls 29 % des établissements étudiés publient cette analyse. C'est un domaine émergent, donc une opportunité de différenciation et de nouveaux métiers. »"
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q18_1",
+          "question": "D'après l'étude Ethifinance, quelle part des établissements étudiés NE publie PAS d'analyse de leur contribution à la réduction des pressions sur la biodiversité ?",
+          "options": [
+            { "id": "a", "text": "72 %", "correct": true },
+            { "id": "b", "text": "29 %", "misconception": "reporting_mature" },
+            { "id": "c", "text": "6 %", "misconception": "reporting_mature" },
+            { "id": "d", "text": "Moins de 10 %", "misconception": "reporting_mature" }
+          ],
+          "explanation": "72 % ne publient pas cette analyse (dont 6 % qui s'engagent via un plan d'amélioration continue) ; 29 % la publient."
+        }
+      ]
+    }
+  },
+  "genericInsights": {
+    "silentDropout": {
+      "title": "Décrochage silencieux",
+      "observation": "Une part importante de la classe signale des difficultés, mais aucune question n'a été posée.",
+      "action": "Lancer un quiz de vérification pour identifier précisément ce qui bloque, ou inviter explicitement à poser des questions anonymes.",
+      "suggestion": "« Je vois que cette partie résiste. Prenez 30 secondes pour répondre au quiz : ça m'aidera à cibler l'explication. »"
+    },
+    "highDifficultyNoKnowledge": {
+      "title": "Slide difficile",
+      "observation": "Une majorité de la classe signale des difficultés sur cette slide.",
+      "action": "Reformuler l'idée principale de la slide en une phrase, puis donner un exemple concret.",
+      "suggestion": "« Si vous ne devez retenir qu'une chose de cette slide, c'est… »"
+    },
+    "recurringQuestion": {
+      "title": "Question récurrente",
+      "observation": "Plusieurs questions portent sur la même notion.",
+      "action": "Répondre une fois à voix haute à la question la plus votée : elle couvre probablement les autres.",
+      "suggestion": ""
+    },
+    "classAtEase": {
+      "title": "Classe à l'aise",
+      "observation": "La grande majorité de la classe indique comprendre et réussit le quiz.",
+      "action": "Vous pouvez accélérer ou proposer un approfondissement : par exemple, l'analyse critique d'un rapport réel (TD slide 23).",
+      "suggestion": ""
+    }
+  }
+}

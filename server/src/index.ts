@@ -7,8 +7,13 @@ import { Server, type Socket } from 'socket.io';
 import type { ClientToServerEvents, ServerToClientEvents } from '../../shared/types';
 import { COURSES, getCourse } from './courses';
 import {
+  closeQuiz,
   createSession,
+  dismissInsight,
+  launchQuiz,
   newQuestionId,
+  refreshInsights,
+  shareInsight,
   newStudentId,
   normalizeCode,
   serializeForStudent,
@@ -43,6 +48,7 @@ const studentsRoom = (code: string) => `students:${code}`;
 
 /** Diffuse l'état à tout le monde après chaque changement. */
 async function broadcast(session: Session) {
+  refreshInsights(session);
   io.to(teacherRoom(session.code)).emit('teacher:state', serializeForTeacher(session));
   const sockets = await io.in(studentsRoom(session.code)).fetchSockets();
   for (const s of sockets) {
@@ -89,6 +95,7 @@ io.on('connection', (socket: S) => {
     const next = Math.min(Math.max(1, Math.round(Number(slide) || 1)), max);
     if (next === session.currentSlide) return;
     session.currentSlide = next;
+    session.sharedNote = null; // l'explication partagée accompagne une slide
     broadcast(session);
   });
 
@@ -130,6 +137,50 @@ io.on('connection', (socket: S) => {
     if (!session || !q || q.answered) return;
     q.answered = true;
     broadcast(session);
+  });
+
+  socket.on('teacher:launchQuiz', ({ quizId }) => {
+    const session = teacherSession(socket);
+    if (session && launchQuiz(session, String(quizId))) broadcast(session);
+  });
+
+  socket.on('teacher:revealQuiz', () => {
+    const session = teacherSession(socket);
+    if (!session?.activeQuiz || session.activeQuiz.revealed) return;
+    session.activeQuiz.revealed = true;
+    broadcast(session);
+  });
+
+  socket.on('teacher:closeQuiz', () => {
+    const session = teacherSession(socket);
+    if (!session?.activeQuiz) return;
+    closeQuiz(session);
+    broadcast(session);
+  });
+
+  socket.on('teacher:shareInsight', ({ insightId }) => {
+    const session = teacherSession(socket);
+    if (session && shareInsight(session, String(insightId))) broadcast(session);
+  });
+
+  socket.on('teacher:dismissInsight', ({ insightId }) => {
+    const session = teacherSession(socket);
+    if (session && dismissInsight(session, String(insightId))) broadcast(session);
+  });
+
+  socket.on('teacher:clearSharedNote', () => {
+    const session = teacherSession(socket);
+    if (!session?.sharedNote) return;
+    session.sharedNote = null;
+    broadcast(session);
+  });
+
+  socket.on('student:answerQuiz', ({ optionId }) => {
+    const ctx = studentCtx(socket);
+    const quiz = ctx?.session.activeQuiz;
+    if (!ctx || !quiz || quiz.revealed || !quiz.options.some((o) => o.id === optionId)) return;
+    quiz.answers.set(ctx.studentId, optionId);
+    broadcast(ctx.session);
   });
 
   socket.on('student:signal', ({ level }) => {

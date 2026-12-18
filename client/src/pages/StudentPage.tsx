@@ -11,6 +11,8 @@ import { Toast, useToast } from '../components/Toast';
 import { SignalButtons } from '../components/student/SignalButtons';
 import { AskQuestion } from '../components/student/AskQuestion';
 import { ClassQuestions } from '../components/student/ClassQuestions';
+import { QuizCard } from '../components/student/QuizCard';
+import { SharedNoteCard } from '../components/student/SharedNoteCard';
 import { ConnectionPill } from '../components/ConnectionPill';
 import { PdfDocument, SlideView } from '../components/Pdf';
 
@@ -91,7 +93,7 @@ export default function StudentPage() {
           <form onSubmit={submit} className="mt-6 space-y-4">
             <div>
               <label className="label" htmlFor="name">Votre prénom</label>
-              <input id="name" className="input" autoFocus value={name} maxLength={40} placeholder="Camille" onFocus={(e) => e.target.select()} onChange={(e) => setName(e.target.value)} />
+              <input id="name" className="input" autoFocus value={name} maxLength={40} placeholder="Camille" onFocus={(e) => { const el = e.target; setTimeout(() => el.select(), 0); }} onChange={(e) => setName(e.target.value)} />
             </div>
             <Button type="submit" variant="accent" className="w-full py-4 text-base">Rejoindre le cours</Button>
             {error && <p className="text-sm text-signal-lost">{error}</p>}
@@ -117,6 +119,11 @@ export default function StudentPage() {
       </header>
 
       <main className="flex-1 space-y-4 p-3 pb-24 sm:mx-auto sm:w-full sm:max-w-3xl sm:p-5">
+        {state?.activeQuiz && <QuizCard quiz={state.activeQuiz} />}
+        {state?.sharedNote && <SharedNoteCard note={state.sharedNote} />}
+        {state?.sharedNote && (
+          <SignalButtons current={state.mySignal} slide={state.currentSlide} prompt="Et maintenant, c’est plus clair ?" />
+        )}
         {state ? (
           <PdfDocument url={state.course.pdfUrl}>
             <SlideView page={state.currentSlide} />
@@ -129,7 +136,7 @@ export default function StudentPage() {
         </p>
         {state && (
           <>
-            <SignalButtons current={state.mySignal} slide={state.currentSlide} />
+            {!state.sharedNote && <SignalButtons current={state.mySignal} slide={state.currentSlide} />}
             <AskQuestion onSent={() => toast.show('Question envoyée ✓')} />
             <ClassQuestions questions={state.questions} slide={state.currentSlide} />
           </>
