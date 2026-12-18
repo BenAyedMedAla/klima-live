@@ -1,0 +1,33 @@
+/*
+ * Klima School — tokens de marque (source unique).
+ * Extraits de la feuille Webflow de klimaschool.com
+ * (klima-school-staging.webflow.shared.*.min.css, palettes « brand » / « neutral »).
+ * Valeurs en canaux RGB pour permettre l'opacité Tailwind (bg-klima-navy/10).
+ */
+:root {
+  --klima-navy: 7 9 53;          /* #070935  bleu100 */
+  --klima-navy2: 12 15 84;       /* #0C0F54  bleu80  */
+  --klima-blue: 59 65 182;       /* #3B41B6  bleu40/60 */
+  --klima-blue-soft: 129 135 242;/* #8187F2  bleu20  */
+  --klima-mint: 99 249 207;      /* #63F9CF  vert60 (bouton primaire du site) */
+  --klima-mint-hover: 147 255 225;/* #93FFE1 vert40  */
+  --klima-mint-soft: 192 255 237;/* #C0FFED  vert20  */
+  --klima-green: 46 167 133;     /* #2EA785  vert80  */
+  --klima-green-dark: 30 112 89; /* #1E7059  vert100 */
+  --klima-beige: 243 244 239;    /* #F3F4EF  beige20 */
+  --klima-beige2: 223 227 211;   /* #DFE3D3  beige40 */
+  --klima-ink: 17 17 17;         /* #111111  neutral1000 */
+  --klima-muted: 99 99 99;       /* #636363  neutral600 */
+  --klima-line: 228 228 228;     /* #E4E4E4  neutral300 */
+  --klima-bg: 250 250 250;       /* #FAFAFA  neutral100 */
+  --klima-white: 255 255 255;
+
+  /* Couleurs de signal (sémantiques, distinctes de la marque) */
+  --signal-ok: 34 197 94;        /* #22C55E */
+  --signal-unsure: 245 158 11;   /* #F59E0B */
+  --signal-lost: 239 68 68;      /* #EF4444 */
+
+  --font-display: 'Hedvig Letters Serif', Georgia, serif;
+  --font-sans: Inter, Arial, sans-serif;
+  --font-mono: 'DM Mono', ui-monospace, monospace;
+}

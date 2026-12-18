@@ -1,0 +1,21 @@
+@import './theme.css';
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    @apply bg-klima-bg font-sans text-klima-ink antialiased;
+  }
+  h1, h2, h3 { @apply font-display text-klima-navy; letter-spacing: -0.01em; }
+}
+
+@layer components {
+  .input {
+    @apply w-full rounded-xl border border-klima-line bg-klima-white px-4 py-3 text-base text-klima-ink
+      placeholder:text-klima-muted/70 outline-none transition focus:border-klima-blue focus:ring-4 focus:ring-klima-blue/15;
+  }
+  .label { @apply mb-1.5 block font-mono text-xs uppercase tracking-wider text-klima-muted; }
+  .react-pdf__Page canvas { @apply !h-auto !max-w-full; }
+}
