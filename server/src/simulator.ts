@@ -161,7 +161,7 @@ class Simulator {
     for (const id of this.bots) {
       const level = this.session.signals.get(`${id}:${slide}`)?.level;
       if (level !== 'unsure' && level !== 'lost') continue;
-      const next: SignalLevel = chance(0.75) ? 'ok' : 'unsure';
+      const next: SignalLevel = chance(0.9) ? 'ok' : 'unsure';
       if (next === level) continue;
       this.later(rand(5000, 15000), () => {
         if (this.session.currentSlide !== slide) return;
