@@ -38,6 +38,7 @@ const app = express();
 const httpServer = createServer(app);
 const io: IO = new Server(httpServer, { cors: { origin: true } });
 
+app.get('/health', (_req, res) => res.json({ ok: true }));
 app.get('/api/courses', (_req, res) => res.json(COURSES));
 app.get('/api/sessions/:code', (req, res) => {
   const session = sessions.get(normalizeCode(req.params.code));
@@ -61,6 +62,7 @@ async function broadcast(session: Session) {
     clearTimeout(pending);
     pendingBroadcasts.delete(session.code);
   }
+  session.lastActivity = Date.now();
   refreshInsights(session);
   io.to(teacherRoom(session.code)).emit('teacher:state', serializeForTeacher(session));
   const sockets = await io.in(studentsRoom(session.code)).fetchSockets();
@@ -95,10 +97,33 @@ function studentCtx(socket: S): { session: Session; studentId: string } | undefi
   return { session, studentId };
 }
 
+/** Limite simple anti-abus : 30 créations de séance par IP et par heure. */
+const CREATE_LIMIT = 30;
+const CREATE_WINDOW_MS = 60 * 60 * 1000;
+const createLog = new Map<string, number[]>();
+function clientIp(socket: S): string {
+  const fwd = socket.handshake.headers['x-forwarded-for'];
+  const first = (Array.isArray(fwd) ? fwd[0] : fwd)?.split(',')[0]?.trim();
+  return first || socket.handshake.address || 'inconnue';
+}
+function allowCreate(ip: string): boolean {
+  const now = Date.now();
+  const recent = (createLog.get(ip) ?? []).filter((t) => now - t < CREATE_WINDOW_MS);
+  if (recent.length >= CREATE_LIMIT) {
+    createLog.set(ip, recent);
+    return false;
+  }
+  recent.push(now);
+  createLog.set(ip, recent);
+  return true;
+}
+
 io.on('connection', (socket: S) => {
   socket.on('teacher:create', ({ courseId }, ack) => {
     if (!getCourse(courseId)) return ack({ error: 'Cours inconnu' });
+    if (!allowCreate(clientIp(socket))) return ack({ error: 'Trop de séances créées depuis cette adresse. Réessayez dans une heure.' });
     const session = createSession(courseId);
+    session.teacherAwaySince = null;
     socket.data = { role: 'teacher', code: session.code };
     socket.join(teacherRoom(session.code));
     ack({ code: session.code });
@@ -108,6 +133,7 @@ io.on('connection', (socket: S) => {
   socket.on('teacher:join', ({ code }, ack) => {
     const session = sessions.get(normalizeCode(code));
     if (!session) return ack({ ok: false, error: 'Session introuvable' });
+    session.teacherAwaySince = null;
     socket.data = { role: 'teacher', code: session.code };
     socket.join(teacherRoom(session.code));
     ack({ ok: true });
@@ -250,6 +276,12 @@ io.on('connection', (socket: S) => {
 
   socket.on('disconnect', async () => {
     const { role, code, studentId } = socket.data;
+    if (role === 'teacher' && code) {
+      const session = sessions.get(code);
+      const teachers = await io.in(teacherRoom(code)).fetchSockets();
+      if (session && teachers.length === 0) session.teacherAwaySince = Date.now();
+      return;
+    }
     if (role !== 'student' || !code || !studentId) return;
     const session = sessions.get(code);
     const student = session?.students.get(studentId);
@@ -271,6 +303,34 @@ if (process.env.NODE_ENV === 'production' && existsSync(clientDist)) {
   app.get(/^\/(?!api|socket\.io).*/, (_req, res) => res.sendFile(resolve(clientDist, 'index.html')));
 }
 
-httpServer.listen(PORT, () => {
+// Hygiène mémoire pour une démo publique.
+const MINUTE = 60 * 1000;
+// Classe simulée arrêtée si aucun professeur n'est connecté depuis 10 min.
+setInterval(() => {
+  const now = Date.now();
+  for (const session of sessions.values()) {
+    if (session.simulation.active && session.teacherAwaySince && now - session.teacherAwaySince > 10 * MINUTE) {
+      stopSimulation(session);
+      broadcast(session);
+    }
+  }
+}, MINUTE).unref();
+// Séances inactives depuis plus de 6 h supprimées (vérification toutes les 10 min).
+setInterval(() => {
+  const now = Date.now();
+  for (const [code, session] of sessions) {
+    if (now - session.lastActivity < 6 * 60 * MINUTE) continue;
+    stopSimulation(session);
+    const pending = pendingBroadcasts.get(code);
+    if (pending) clearTimeout(pending);
+    pendingBroadcasts.delete(code);
+    sessions.delete(code);
+  }
+  for (const [ip, times] of createLog) {
+    if (!times.some((t) => now - t < CREATE_WINDOW_MS)) createLog.delete(ip);
+  }
+}, 10 * MINUTE).unref();
+
+httpServer.listen(PORT, '0.0.0.0', () => {
   console.log(`Klima Live — serveur prêt sur http://localhost:${PORT}`);
 });

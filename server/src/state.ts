@@ -61,6 +61,10 @@ export interface Session {
   sharedSlides: Set<number>;
   simulation: { active: boolean; count: number };
   endedAt: number | null;
+  /** Dernière activité (pour purger les séances abandonnées). */
+  lastActivity: number;
+  /** Depuis quand aucun professeur n'est connecté (null = un professeur est là). */
+  teacherAwaySince: number | null;
 }
 
 export interface ActiveQuiz {
@@ -128,6 +132,8 @@ export function createSession(courseId: string): Session {
     sharedSlides: new Set(),
     simulation: { active: false, count: 0 },
     endedAt: null,
+    lastActivity: Date.now(),
+    teacherAwaySince: null,
   };
   sessions.set(session.code, session);
   return session;

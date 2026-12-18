@@ -24,7 +24,13 @@ export default function Landing() {
     setError(null);
     try {
       const res = await emitAck<{ code?: string; error?: string }>((ack) => socket.emit('teacher:create', { courseId: COURSE_ID }, ack));
-      if (!res.code) throw new Error(res.error);
+      if (!res.code) {
+        if (!res.error) throw new Error('no code');
+        setError(res.error);
+        setCreating(false);
+        setDemoLoading(false);
+        return;
+      }
       navigate(demo ? `/teacher/${res.code}?demo=1` : `/teacher/${res.code}`);
     } catch {
       setError('Impossible de créer la session. Vérifiez que le serveur est lancé, puis réessayez.');

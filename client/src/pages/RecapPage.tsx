@@ -28,9 +28,9 @@ function Section({ title, children, className = '' }: { title: string; children:
 
 function Kpi({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
-    <div className="break-inside-avoid rounded-2xl bg-klima-white p-5 shadow-soft ring-1 ring-klima-line/70 print:shadow-none">
-      <p className="font-mono text-[11px] uppercase tracking-wider text-klima-muted">{label}</p>
-      <p className="mt-2 font-display text-4xl text-klima-navy">{value}</p>
+    <div className="break-inside-avoid rounded-2xl bg-klima-white p-5 shadow-soft ring-1 ring-klima-line/70 print:p-3 print:shadow-none">
+      <p className="font-mono text-[11px] uppercase tracking-wider text-klima-muted print:text-[9px]">{label}</p>
+      <p className="mt-2 font-display text-4xl text-klima-navy print:text-3xl">{value}</p>
       {hint && <p className="mt-1 text-xs text-klima-muted">{hint}</p>}
     </div>
   );
@@ -70,7 +70,7 @@ export default function RecapPage() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-5xl space-y-6 px-6 py-8 print:py-4">
+      <main className="mx-auto max-w-5xl space-y-6 px-6 py-8 print:space-y-4 print:px-0 print:py-2">
         <div>
           <p className="font-mono text-xs uppercase tracking-[0.2em] text-klima-green">Récapitulatif de séance</p>
           <h1 className="mt-2 text-4xl">{recap.course.title}</h1>
@@ -79,7 +79,7 @@ export default function RecapPage() {
           </p>
         </div>
 
-        <div className="grid grid-cols-2 gap-4 md:grid-cols-5">
+        <div className="grid grid-cols-2 gap-4 md:grid-cols-5 print:grid-cols-5 print:gap-2">
           <Kpi
             label="Participants"
             value={String(p.real + p.simulated)}
@@ -100,10 +100,10 @@ export default function RecapPage() {
             <p className="text-sm text-klima-muted">Aucune slide n’a dépassé 25 % de difficulté. 🎉</p>
           ) : (
             <PdfDocument url={recap.course.pdfUrl}>
-              <ol className="grid gap-4 md:grid-cols-3">
+              <ol className="grid gap-4 md:grid-cols-3 print:grid-cols-3">
                 {recap.hardestSlides.map((s, i) => (
                   <li key={s.slide} className="break-inside-avoid overflow-hidden rounded-xl ring-1 ring-klima-line">
-                    <div className="relative bg-klima-bg">
+                    <div className="relative overflow-hidden bg-klima-bg [&_canvas]:!h-auto [&_canvas]:!w-full [&_.react-pdf\_\_Page]:!min-w-0">
                       <Page pageNumber={s.slide} width={300} renderTextLayer={false} renderAnnotationLayer={false} loading={<div className="aspect-[4/3]" />} />
                       <span className="absolute left-2 top-2 rounded-full bg-klima-navy px-2 py-0.5 font-mono text-xs text-klima-white">#{i + 1}</span>
                     </div>
@@ -148,7 +148,7 @@ export default function RecapPage() {
             <p className="text-sm text-klima-muted">Aucun ressenti enregistré.</p>
           ) : (
             <>
-              <div className="flex h-48 items-end gap-1.5 border-b border-klima-line" role="img" aria-label="Taux de difficulté par slide">
+              <div className="flex h-48 items-end gap-1.5 border-b border-klima-line print:h-28" role="img" aria-label="Taux de difficulté par slide">
                 {recap.slideDifficulty.map((d) => {
                   const lvl = difficultyLevel(d.difficultyRate, d.respondents, 0);
                   return (
@@ -179,7 +179,7 @@ export default function RecapPage() {
           )}
         </Section>
 
-        <div className="grid gap-6 md:grid-cols-2">
+        <div className="grid gap-6 md:grid-cols-2 print:grid-cols-2 print:gap-4">
           <Section title="Questions restées sans réponse">
             {recap.unansweredQuestions.length === 0 ? (
               <p className="text-sm text-klima-muted">Toutes les questions ont été traitées.</p>
@@ -220,7 +220,7 @@ export default function RecapPage() {
           </Section>
         </div>
 
-        <p className="pb-6 text-center text-xs text-klima-muted">Ce récapitulatif aide à préparer la prochaine séance.</p>
+        <p className="break-before-avoid pb-6 text-center text-xs text-klima-muted print:pb-0">Ce récapitulatif aide à préparer la prochaine séance.</p>
       </main>
     </div>
   );

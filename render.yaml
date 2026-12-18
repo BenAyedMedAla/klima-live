@@ -1,0 +1,13 @@
+# Render Blueprint — Klima Live (un seul service web : API + Socket.IO + client buildé)
+services:
+  - type: web
+    name: klima-live
+    runtime: node
+    plan: free
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "20"

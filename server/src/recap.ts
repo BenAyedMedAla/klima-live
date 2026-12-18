@@ -47,8 +47,11 @@ export function computeRecap(session: Session): SessionRecap {
   });
 
   const entries = [...session.insightStatus.values()];
-  const confusionOf = (slide: number) =>
-    entries.find((e) => e.snapshot.slide === slide && e.snapshot.type === 'clarify')?.snapshot.misconceptionId;
+  // Confusion principale : celle que le professeur a traitée (insight partagé), sinon la première détectée.
+  const confusionOf = (slide: number) => {
+    const clarify = entries.filter((e) => e.snapshot.slide === slide && e.snapshot.type === 'clarify' && e.snapshot.misconceptionId);
+    return (clarify.find((e) => e.difficultyAtShare != null) ?? clarify[0])?.snapshot.misconceptionId;
+  };
 
   // Difficulté de pointe : si une clarification a été partagée, on retient le niveau d'avant.
   const peak = (slide: number, current: number) =>
@@ -70,8 +73,9 @@ export function computeRecap(session: Session): SessionRecap {
       };
     });
 
+  // Clarifications efficaces : insight résolu, ou partagé avec une baisse nette (≥ 10 pts) de la difficulté.
   const whatWorked = entries
-    .filter((e) => e.status === 'resolved')
+    .filter((e) => (e.status === 'resolved' || e.status === 'shared') && e.difficultyAtShare != null)
     .map((e) => {
       const h = heat.find((x) => x.slide === e.snapshot.slide);
       return {
@@ -82,8 +86,11 @@ export function computeRecap(session: Session): SessionRecap {
           : e.snapshot.title,
         before: e.difficultyAtShare ?? 0,
         after: h?.difficultyRate ?? 0,
+        resolved: e.status === 'resolved',
       };
-    });
+    })
+    .filter((w, i, all) => (w.resolved || w.before - w.after >= 0.1) && all.findIndex((x) => x.slide === w.slide) === i)
+    .map(({ resolved: _resolved, ...w }) => w);
 
   const end = session.endedAt ?? Date.now();
   return {

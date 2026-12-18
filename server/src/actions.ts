@@ -35,9 +35,13 @@ export function applySignal(session: Session, studentId: string, level: SignalLe
   return true;
 }
 
+const MAX_QUESTIONS_PER_STUDENT = 50;
+
 export function addQuestion(session: Session, studentId: string, text: string): { ok: boolean; error?: string; id?: string } {
   if (session.endedAt) return { ok: false, error: 'La séance est terminée.' };
   if (!session.students.has(studentId)) return { ok: false, error: 'Vous n’êtes pas connecté à la session.' };
+  if (session.questions.filter((q) => q.studentId === studentId).length >= MAX_QUESTIONS_PER_STUDENT)
+    return { ok: false, error: 'Vous avez atteint la limite de 50 questions pour cette séance.' };
   const clean = String(text ?? '').trim().replace(/\s+/g, ' ');
   if (clean.length < 3) return { ok: false, error: 'Votre question est un peu courte (3 caractères minimum).' };
   if (clean.length > 280) return { ok: false, error: 'Votre question est trop longue (280 caractères maximum).' };

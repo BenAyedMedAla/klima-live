@@ -23,7 +23,9 @@
 /* Impression du récapitulatif : couleurs conservées, pas de coupure dans les cartes */
 @media print {
   @page { margin: 14mm; }
-  html, body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  html, body, #root { background: rgb(var(--klima-white)) !important; }
+  body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .min-h-screen { min-height: 0 !important; }
   .print-exact { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .break-inside-avoid { break-inside: avoid; }
 }
