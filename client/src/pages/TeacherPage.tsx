@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { QRCodeSVG } from 'qrcode.react';
 import type { TeacherState } from '@shared/types';
@@ -9,6 +9,8 @@ import { Button } from '../components/Button';
 import { ErrorCard, Placeholder } from '../components/Card';
 import { ConnectionPill } from '../components/ConnectionPill';
 import { PdfDocument, SlideView, ThumbStrip } from '../components/Pdf';
+import { ComprehensionPanel } from '../components/teacher/ComprehensionPanel';
+import { QuestionsPanel } from '../components/teacher/QuestionsPanel';
 
 export default function TeacherPage() {
   const code = (useParams().code ?? '').toUpperCase();
@@ -16,6 +18,8 @@ export default function TeacherPage() {
   const [state, setState] = useState<TeacherState | null>(null);
   const [notFound, setNotFound] = useState(false);
   const [pages, setPages] = useState(0);
+  // null = automatique (replié dès qu'un étudiant a rejoint)
+  const [qrOpen, setQrOpen] = useState<boolean | null>(null);
 
   // (Re)rejoint la session à chaque connexion du socket.
   useEffect(() => {
@@ -38,6 +42,7 @@ export default function TeacherPage() {
     if (pages > 0 && state && state.totalSlides !== pages) socket.emit('teacher:setTotalSlides', { total: pages });
   }, [pages, state]);
 
+  const heat = useMemo(() => new Map((state?.slideHeatmap ?? []).map((h) => [h.slide, h])), [state?.slideHeatmap]);
   const total = pages || state?.totalSlides || 0;
   const current = state?.currentSlide ?? 1;
 
@@ -76,6 +81,7 @@ export default function TeacherPage() {
   if (!state) return <div className="flex min-h-screen items-center justify-center text-klima-muted">Connexion à la session…</div>;
 
   const joinUrl = `${window.location.origin}/join/${code}`;
+  const showQr = qrOpen ?? state.students.length === 0;
   const online = state.students.filter((s) => s.connected).length;
   const students = [...state.students].sort((a, b) => Number(b.connected) - Number(a.connected) || a.name.localeCompare(b.name));
 
@@ -108,28 +114,49 @@ export default function TeacherPage() {
                 Suivante →
               </Button>
             </div>
-            <ThumbStrip total={total} current={current} onSelect={goto} />
+            <ThumbStrip total={total} current={current} onSelect={goto} heat={heat} />
           </PdfDocument>
         </main>
 
         {/* Panneau latéral */}
-        <aside className="min-h-0 space-y-5 overflow-y-auto border-l border-klima-line bg-klima-white p-6">
-          <section className="rounded-2xl bg-klima-navy p-6 text-klima-white">
-            <p className="font-mono text-xs uppercase tracking-[0.2em] text-klima-mint">Code de session</p>
-            <p className="mt-2 font-mono text-6xl font-medium tracking-[0.12em] xl:text-7xl">{code}</p>
-            <div className="mt-5 flex items-center gap-4">
-              <div className="rounded-xl bg-klima-white p-2.5 text-klima-navy">
-                <QRCodeSVG value={joinUrl} size={112} fgColor="currentColor" bgColor="transparent" marginSize={0} />
+        <aside className="min-h-0 space-y-4 overflow-y-auto border-l border-klima-line bg-klima-white p-5">
+          <section className="rounded-2xl bg-klima-navy p-5 text-klima-white">
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-klima-mint">Code de session</p>
+                <p className={`font-mono font-medium tracking-[0.12em] transition-all ${showQr ? 'mt-1 text-6xl xl:text-7xl' : 'text-3xl'}`}>{code}</p>
               </div>
-              <p className="text-sm text-klima-white/75">
-                Scannez pour rejoindre, ou rendez-vous sur <span className="break-all font-medium text-klima-white">{window.location.host}</span> avec le code.
-              </p>
+              {state.students.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setQrOpen(!showQr)}
+                  aria-expanded={showQr}
+                  className="shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold text-klima-white ring-1 ring-klima-white/30 hover:bg-klima-white/10"
+                >
+                  {showQr ? 'Réduire' : 'Afficher le QR code'}
+                </button>
+              )}
             </div>
+            {showQr && (
+              <div className="mt-4 flex items-center gap-4">
+                <div className="rounded-xl bg-klima-white p-2.5 text-klima-navy">
+                  <QRCodeSVG value={joinUrl} size={112} fgColor="currentColor" bgColor="transparent" marginSize={0} />
+                </div>
+                <p className="text-sm text-klima-white/75">
+                  Scannez pour rejoindre, ou rendez-vous sur <span className="break-all font-medium text-klima-white">{window.location.host}</span> avec le code.
+                </p>
+              </div>
+            )}
           </section>
 
-          <section>
+          <Placeholder title="Insight pédagogique" hint="Bientôt : une recommandation en direct quand la classe décroche." />
+
+          <ComprehensionPanel stats={state.currentSlideStats} slide={current} />
+          <QuestionsPanel questions={state.questions} slide={current} />
+
+          <section aria-labelledby="students-title">
             <div className="flex items-baseline justify-between">
-              <h2 className="text-xl">Étudiants</h2>
+              <h2 id="students-title" className="text-xl">Étudiants</h2>
               <span className="font-mono text-sm text-klima-muted">
                 <span className="text-2xl font-medium text-klima-navy">{online}</span> connecté{online > 1 ? 's' : ''}
               </span>
@@ -140,7 +167,7 @@ export default function TeacherPage() {
               <ul className="mt-3 flex flex-wrap gap-2">
                 {students.map((s) => (
                   <li key={s.id} className={`inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-sm ring-1 ring-klima-line ${s.connected ? 'text-klima-navy' : 'text-klima-muted'}`}>
-                    <span className={`h-2 w-2 rounded-full ${s.connected ? 'bg-signal-ok' : 'bg-klima-line'}`} />
+                    <span className={`h-2 w-2 rounded-full ${s.connected ? 'bg-signal-ok' : 'bg-klima-line'}`} aria-label={s.connected ? 'connecté' : 'déconnecté'} />
                     {s.name}
                   </li>
                 ))}
@@ -148,8 +175,6 @@ export default function TeacherPage() {
             )}
           </section>
 
-          <Placeholder title="Compréhension" hint="La météo de la classe, slide par slide : ça va / pas sûr / perdu." />
-          <Placeholder title="Questions" hint="Les questions des étudiants, classées par votes." />
           <Placeholder title="Quiz" hint="Lancez un quiz éclair et voyez les réponses en direct." />
         </aside>
       </div>

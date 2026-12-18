@@ -39,6 +39,25 @@ export default {
       boxShadow: {
         soft: '0 1px 2px rgb(var(--klima-navy) / 0.04), 0 8px 24px -8px rgb(var(--klima-navy) / 0.12)',
       },
+      keyframes: {
+        softPulse: {
+          '0%, 100%': { boxShadow: '0 0 0 0 rgb(var(--signal-lost) / 0.35)' },
+          '50%': { boxShadow: '0 0 0 6px rgb(var(--signal-lost) / 0)' },
+        },
+        flash: {
+          '0%': { backgroundColor: 'rgb(var(--klima-mint) / 0.55)' },
+          '100%': { backgroundColor: 'rgb(var(--klima-white) / 1)' },
+        },
+        pop: {
+          '0%': { opacity: '0', transform: 'translate(-50%, 8px) scale(0.98)' },
+          '100%': { opacity: '1', transform: 'translate(-50%, 0) scale(1)' },
+        },
+      },
+      animation: {
+        softPulse: 'softPulse 1.8s ease-in-out infinite',
+        flash: 'flash 2.2s ease-out',
+        pop: 'pop 180ms ease-out',
+      },
       backgroundImage: {
         'klima-gradient': 'linear-gradient(135deg, rgb(var(--klima-mint)), rgb(var(--klima-mint-soft)))',
       },

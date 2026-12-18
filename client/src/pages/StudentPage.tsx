@@ -6,7 +6,11 @@ import { clearStudent, loadStudent, loadTabStudent, saveStudent } from '../lib/s
 import { useConnected } from '../lib/useConnected';
 import { Logo } from '../components/Logo';
 import { Button } from '../components/Button';
-import { Card, ErrorCard, Placeholder } from '../components/Card';
+import { Card, ErrorCard } from '../components/Card';
+import { Toast, useToast } from '../components/Toast';
+import { SignalButtons } from '../components/student/SignalButtons';
+import { AskQuestion } from '../components/student/AskQuestion';
+import { ClassQuestions } from '../components/student/ClassQuestions';
 import { ConnectionPill } from '../components/ConnectionPill';
 import { PdfDocument, SlideView } from '../components/Pdf';
 
@@ -24,6 +28,7 @@ export default function StudentPage() {
   const [state, setState] = useState<StudentState | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notFound, setNotFound] = useState(false);
+  const toast = useToast();
 
   useEffect(() => {
     fetch(`/api/sessions/${code}`)
@@ -86,7 +91,7 @@ export default function StudentPage() {
           <form onSubmit={submit} className="mt-6 space-y-4">
             <div>
               <label className="label" htmlFor="name">Votre prénom</label>
-              <input id="name" className="input" autoFocus value={name} maxLength={40} placeholder="Camille" onChange={(e) => setName(e.target.value)} />
+              <input id="name" className="input" autoFocus value={name} maxLength={40} placeholder="Camille" onFocus={(e) => e.target.select()} onChange={(e) => setName(e.target.value)} />
             </div>
             <Button type="submit" variant="accent" className="w-full py-4 text-base">Rejoindre le cours</Button>
             {error && <p className="text-sm text-signal-lost">{error}</p>}
@@ -111,7 +116,7 @@ export default function StudentPage() {
         </div>
       </header>
 
-      <main className="flex-1 space-y-4 p-3 sm:mx-auto sm:w-full sm:max-w-3xl sm:p-5">
+      <main className="flex-1 space-y-4 p-3 pb-24 sm:mx-auto sm:w-full sm:max-w-3xl sm:p-5">
         {state ? (
           <PdfDocument url={state.course.pdfUrl}>
             <SlideView page={state.currentSlide} />
@@ -122,8 +127,15 @@ export default function StudentPage() {
         <p className="px-1 text-sm text-klima-muted">
           Connecté en tant que <span className="font-medium text-klima-navy">{state?.me.name ?? joinedName}</span>. La slide suit automatiquement votre professeur.
         </p>
-        <Placeholder title="Votre ressenti" hint="Bientôt : dites en un geste si vous suivez, et posez vos questions sur cette slide." />
+        {state && (
+          <>
+            <SignalButtons current={state.mySignal} slide={state.currentSlide} />
+            <AskQuestion onSent={() => toast.show('Question envoyée ✓')} />
+            <ClassQuestions questions={state.questions} slide={state.currentSlide} />
+          </>
+        )}
       </main>
+      <Toast message={toast.message} />
     </div>
   );
 }

@@ -1,6 +1,20 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Document, Page } from 'react-pdf';
+import type { SlideHeat } from '@shared/types';
 import '../lib/pdf';
+import { difficultyLevel, type DifficultyLevel } from '../lib/format';
+
+const HEAT_BAR: Record<DifficultyLevel, string> = {
+  none: 'bg-klima-line',
+  ok: 'bg-signal-ok',
+  warn: 'bg-signal-unsure',
+  alert: 'bg-signal-lost',
+};
+
+function heatTitle(n: number, h?: SlideHeat) {
+  if (!h) return `Slide ${n} — aucune réponse`;
+  return `Slide ${n} — ${h.ok} comprennent · ${h.unsure} pas sûr${h.unsure > 1 ? 's' : ''} · ${h.lost} perdu${h.lost > 1 ? 's' : ''}`;
+}
 
 
 export function PdfDocument({
@@ -71,7 +85,8 @@ export function SlideView({ page, fitHeight = false }: { page: number; fitHeight
   );
 }
 
-function Thumb({ n, active, onClick }: { n: number; active: boolean; onClick: () => void }) {
+function Thumb({ n, active, onClick, heat }: { n: number; active: boolean; onClick: () => void; heat?: SlideHeat }) {
+  const level = heat ? difficultyLevel(heat.difficultyRate, heat.ok + heat.unsure + heat.lost, 0) : 'none';
   const ref = useRef<HTMLButtonElement>(null);
   const [visible, setVisible] = useState(false);
   useEffect(() => {
@@ -89,7 +104,8 @@ function Thumb({ n, active, onClick }: { n: number; active: boolean; onClick: ()
     <button
       ref={ref}
       onClick={onClick}
-      title={`Aller à la slide ${n}`}
+      title={heatTitle(n, heat)}
+      aria-label={`Aller à la slide ${n}. ${heatTitle(n, heat)}`}
       className={`group relative shrink-0 overflow-hidden rounded-lg bg-klima-white transition ${
         active ? 'ring-2 ring-klima-mint ring-offset-2' : 'opacity-70 ring-1 ring-klima-line hover:opacity-100'
       }`}
@@ -98,16 +114,27 @@ function Thumb({ n, active, onClick }: { n: number; active: boolean; onClick: ()
       {visible && (
         <Page pageNumber={n} width={112} renderTextLayer={false} renderAnnotationLayer={false} loading={null} />
       )}
-      <span className="absolute bottom-1 right-1 rounded bg-klima-navy/80 px-1.5 font-mono text-[10px] text-klima-white">{n}</span>
+      <span className="absolute bottom-2 right-1 rounded bg-klima-navy/80 px-1.5 font-mono text-[10px] text-klima-white">{n}</span>
+      <span className={`absolute inset-x-0 bottom-0 h-1 transition-colors duration-500 ${HEAT_BAR[level]}`} aria-hidden />
     </button>
   );
 }
 
-export function ThumbStrip({ total, current, onSelect }: { total: number; current: number; onSelect: (n: number) => void }) {
+export function ThumbStrip({
+  total,
+  current,
+  onSelect,
+  heat,
+}: {
+  total: number;
+  current: number;
+  onSelect: (n: number) => void;
+  heat?: Map<number, SlideHeat>;
+}) {
   return (
     <div className="flex gap-3 overflow-x-auto px-1 py-3">
       {Array.from({ length: total }, (_, i) => i + 1).map((n) => (
-        <Thumb key={n} n={n} active={n === current} onClick={() => onSelect(n)} />
+        <Thumb key={n} n={n} active={n === current} onClick={() => onSelect(n)} heat={heat?.get(n)} />
       ))}
     </div>
   );

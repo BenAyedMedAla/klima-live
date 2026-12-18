@@ -8,6 +8,8 @@ export function useConnected() {
     const off = () => setConnected(false);
     socket.on('connect', on);
     socket.on('disconnect', off);
+    // Le socket a pu se connecter avant l'abonnement : on resynchronise.
+    setConnected(socket.connected);
     return () => {
       socket.off('connect', on);
       socket.off('disconnect', off);

@@ -45,6 +45,26 @@ export interface QuestionForStudent {
   at: number;
 }
 
+export interface SlideStats {
+  ok: number;
+  unsure: number;
+  lost: number;
+  /** Étudiants connectés sans réponse sur la slide */
+  noAnswer: number;
+  /** Étudiants connectés */
+  total: number;
+  /** (unsure + lost) / répondants, 0 si aucun répondant */
+  difficultyRate: number;
+}
+
+export interface SlideHeat {
+  slide: number;
+  ok: number;
+  unsure: number;
+  lost: number;
+  difficultyRate: number;
+}
+
 export interface TeacherState {
   code: string;
   course: Course;
@@ -53,8 +73,11 @@ export interface TeacherState {
   createdAt: number;
   students: StudentInfo[];
   signals: SignalInfo[];
+  /** Triées : non traitées d'abord, puis votes décroissants, puis plus récentes */
   questions: QuestionForTeacher[];
   quizzes: unknown[];
+  currentSlideStats: SlideStats;
+  slideHeatmap: SlideHeat[];
 }
 
 export interface StudentState {
@@ -74,6 +97,10 @@ export interface ClientToServerEvents {
   'teacher:join': (p: { code: string }, ack: Ack<{ ok: boolean; error?: string }>) => void;
   'teacher:goto': (p: { slide: number }) => void;
   'teacher:setTotalSlides': (p: { total: number }) => void;
+  'teacher:answerQuestion': (p: { questionId: string }) => void;
+  'student:signal': (p: { level: SignalLevel }) => void;
+  'student:question': (p: { text: string }, ack: Ack<{ ok: boolean; error?: string }>) => void;
+  'student:upvote': (p: { questionId: string }) => void;
   'student:join': (
     p: { code: string; name: string; studentId?: string },
     ack: Ack<{ ok: boolean; studentId?: string; error?: string }>

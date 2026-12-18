@@ -6,6 +6,7 @@ import type {
   TeacherState,
 } from '../../shared/types';
 import { getCourse } from './courses';
+import { computeHeatmap, computeSlideStats, sortQuestions } from './analytics';
 
 export interface Student {
   id: string;
@@ -76,6 +77,10 @@ export function createSession(courseId: string): Session {
   return session;
 }
 
+export function newQuestionId(): string {
+  return randomUUID();
+}
+
 export function newStudentId(): string {
   return randomUUID();
 }
@@ -85,6 +90,8 @@ function courseOf(session: Session): Course {
 }
 
 export function serializeForTeacher(session: Session): TeacherState {
+  const signals = [...session.signals.values()];
+  const connectedIds = [...session.students.values()].filter((s) => s.connected).map((s) => s.id);
   return {
     code: session.code,
     course: courseOf(session),
@@ -93,7 +100,7 @@ export function serializeForTeacher(session: Session): TeacherState {
     createdAt: session.createdAt,
     students: [...session.students.values()].map((s) => ({ ...s })),
     signals: [...session.signals.values()].map((s) => ({ ...s })),
-    questions: session.questions.map((q) => ({
+    questions: sortQuestions(session.questions).map((q) => ({
       id: q.id,
       text: q.text,
       slide: q.slide,
@@ -104,6 +111,8 @@ export function serializeForTeacher(session: Session): TeacherState {
       at: q.at,
     })),
     quizzes: session.quizzes,
+    currentSlideStats: computeSlideStats(signals, session.currentSlide, connectedIds),
+    slideHeatmap: computeHeatmap(signals),
   };
 }
 
@@ -117,7 +126,7 @@ export function serializeForStudent(session: Session, studentId: string): Studen
     totalSlides: session.totalSlides,
     me: { id: studentId, name: me?.name ?? '' },
     mySignal: mySignal?.level ?? null,
-    questions: session.questions.map((q) => ({
+    questions: sortQuestions(session.questions).map((q) => ({
       id: q.id,
       text: q.text,
       slide: q.slide,

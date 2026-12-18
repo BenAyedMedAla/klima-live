@@ -8,6 +8,7 @@ import type { ClientToServerEvents, ServerToClientEvents } from '../../shared/ty
 import { COURSES, getCourse } from './courses';
 import {
   createSession,
+  newQuestionId,
   newStudentId,
   normalizeCode,
   serializeForStudent,
@@ -52,6 +53,14 @@ async function broadcast(session: Session) {
 function teacherSession(socket: S): Session | undefined {
   if (socket.data.role !== 'teacher' || !socket.data.code) return undefined;
   return sessions.get(socket.data.code);
+}
+
+function studentCtx(socket: S): { session: Session; studentId: string } | undefined {
+  const { role, code, studentId } = socket.data;
+  if (role !== 'student' || !code || !studentId) return undefined;
+  const session = sessions.get(code);
+  if (!session || !session.students.has(studentId)) return undefined;
+  return { session, studentId };
 }
 
 io.on('connection', (socket: S) => {
@@ -113,6 +122,53 @@ io.on('connection', (socket: S) => {
     socket.join(studentsRoom(session.code));
     ack({ ok: true, studentId: student.id });
     broadcast(session);
+  });
+
+  socket.on('teacher:answerQuestion', ({ questionId }) => {
+    const session = teacherSession(socket);
+    const q = session?.questions.find((x) => x.id === questionId);
+    if (!session || !q || q.answered) return;
+    q.answered = true;
+    broadcast(session);
+  });
+
+  socket.on('student:signal', ({ level }) => {
+    const ctx = studentCtx(socket);
+    if (!ctx || !['ok', 'unsure', 'lost'].includes(level)) return;
+    const { session, studentId } = ctx;
+    const key = `${studentId}:${session.currentSlide}` as const;
+    // Renvoyer le même niveau l'annule (bascule).
+    if (session.signals.get(key)?.level === level) session.signals.delete(key);
+    else session.signals.set(key, { studentId, slide: session.currentSlide, level, at: Date.now() });
+    broadcast(session);
+  });
+
+  socket.on('student:question', ({ text }, ack) => {
+    const ctx = studentCtx(socket);
+    if (!ctx) return ack?.({ ok: false, error: 'Vous n’êtes pas connecté à la session.' });
+    const clean = String(text ?? '').trim().replace(/\s+/g, ' ');
+    if (clean.length < 3) return ack?.({ ok: false, error: 'Votre question est un peu courte (3 caractères minimum).' });
+    if (clean.length > 280) return ack?.({ ok: false, error: 'Votre question est trop longue (280 caractères maximum).' });
+    ctx.session.questions.push({
+      id: newQuestionId(),
+      text: clean,
+      slide: ctx.session.currentSlide,
+      studentId: ctx.studentId,
+      votes: new Set(),
+      answered: false,
+      at: Date.now(),
+    });
+    ack?.({ ok: true });
+    broadcast(ctx.session);
+  });
+
+  socket.on('student:upvote', ({ questionId }) => {
+    const ctx = studentCtx(socket);
+    const q = ctx?.session.questions.find((x) => x.id === questionId);
+    if (!ctx || !q || q.studentId === ctx.studentId) return;
+    if (q.votes.has(ctx.studentId)) q.votes.delete(ctx.studentId);
+    else q.votes.add(ctx.studentId);
+    broadcast(ctx.session);
   });
 
   socket.on('disconnect', async () => {
