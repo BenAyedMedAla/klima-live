@@ -29,6 +29,24 @@ Le guide en bas à gauche de l'écran professeur coche chaque étape automatique
 
 ---
 
+## 👥 Tester en conditions réelles (recommandé, ~5 minutes)
+
+La démo simulée montre le produit ; **un test avec de vrais téléphones montre l'expérience**. Rien à installer :
+
+1. **Sur un ordinateur**, ouvrez [https://klima-live.onrender.com](https://klima-live.onrender.com) et cliquez sur **« Lancer une session »** (séance réelle, sans étudiants simulés). Projetez l'écran ou mettez-le en plein écran.
+2. **Avec au moins 3 téléphones** (les vôtres, ceux de collègues), **scannez le QR code** (« Afficher le QR code ») ou saisissez le code de séance, puis entrez un **prénom différent** sur chacun : vous avez une classe. *(Il faut au moins 3 réponses pour qu'un insight soit jugé fiable ; à défaut de téléphones, des fenêtres de navigation privée sur l'ordinateur font l'affaire.)*
+3. **Jouez une séance en accéléré :**
+   - avancez dans le PDF avec les flèches du clavier : les slides suivent instantanément sur les téléphones ;
+   - sur les téléphones, répondez au feu de compréhension : 🟢 sur certains, 🟠 / 🔴 sur d'autres ; la barre de compréhension et la carte des slides réagissent en direct ;
+   - allez sur la **slide 15**, mettez la plupart des téléphones en 🔴 et posez une question depuis un téléphone (ex. « Une taxe carbone, c'est un risque physique ou de transition ? ») : le professeur est **notifié** et un **insight** apparaît ;
+   - **votez** pour la question depuis les autres téléphones, lancez le **quiz** depuis l'insight, répondez depuis chaque téléphone (en vous trompant exprès sur certains), **révélez**, puis **partagez l'exemple** ;
+   - repassez les téléphones en 🟢 : l'**avant / après** se met à jour ;
+   - **terminez la séance** : chaque téléphone affiche son bilan, le professeur obtient le **récapitulatif imprimable**.
+
+> 💡 Astuce : vous pouvez combiner les deux. Le bouton **« Simulation »** dans l'en-tête ajoute 25 étudiants simulés à une séance où de vrais téléphones sont déjà connectés.
+
+---
+
 ## Captures d'écran
 
 | Professeur — slide 15, insight et quiz en direct | Étudiant — mobile |

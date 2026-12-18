@@ -11,6 +11,7 @@ import { ConnectionPill } from '../components/ConnectionPill';
 import { PdfDocument, SlideView, ThumbStrip } from '../components/Pdf';
 import { ComprehensionPanel } from '../components/teacher/ComprehensionPanel';
 import { QuestionsPanel } from '../components/teacher/QuestionsPanel';
+import { QuestionAlerts } from '../components/teacher/QuestionAlerts';
 import { QuizPanel } from '../components/teacher/QuizPanel';
 import { InsightCard } from '../components/teacher/InsightCard';
 import { useTitleFlash } from '../lib/useTitleFlash';
@@ -203,7 +204,9 @@ export default function TeacherPage() {
 
           <ComprehensionPanel stats={state.currentSlideStats} slide={current} />
           <QuizPanel active={state.activeQuiz} available={state.availableQuizzes} slide={current} totalStudents={online} />
-          <QuestionsPanel questions={state.questions} slide={current} />
+          <div id="questions-panel" className="scroll-mt-4 transition-shadow">
+            <QuestionsPanel questions={state.questions} slide={current} />
+          </div>
 
           <section aria-labelledby="students-title">
             <div className="flex items-baseline justify-between">
@@ -231,6 +234,7 @@ export default function TeacherPage() {
         </aside>
       </div>
 
+      <QuestionAlerts questions={state.questions} targetId="questions-panel" />
       {demo && <DemoGuide state={state} onGoto={goto} />}
       <ConfirmModal
         open={confirmEnd}
