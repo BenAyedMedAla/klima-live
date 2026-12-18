@@ -6,7 +6,11 @@ export default defineConfig({
   plugins: [react()],
   build: { chunkSizeWarningLimit: 1500 },
   resolve: {
-    alias: { '@shared': fileURLToPath(new URL('../shared', import.meta.url)) },
+    alias: [
+      { find: '@shared', replacement: fileURLToPath(new URL('../shared', import.meta.url)) },
+      // Build « legacy » de pdf.js : compatible avec les Safari iOS plus anciens (pas de Promise.withResolvers natif).
+      { find: /^pdfjs-dist$/, replacement: 'pdfjs-dist/legacy/build/pdf.mjs' },
+    ],
   },
   server: {
     port: 5173,
