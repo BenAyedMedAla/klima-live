@@ -38,7 +38,11 @@ export function QuestionAlerts({ questions, targetId }: { questions: QuestionFor
     const fresh = questions.filter((q) => !seen.current!.has(q.id));
     if (!fresh.length) return;
     fresh.forEach((q) => seen.current!.add(q.id));
-    setAlerts((prev) => [...fresh, ...prev].slice(0, MAX_VISIBLE));
+    // Jamais deux cartes pour le même texte.
+    setAlerts((prev) => {
+      const merged = [...fresh, ...prev];
+      return merged.filter((q, i) => merged.findIndex((x) => x.text.toLowerCase() === q.text.toLowerCase()) === i).slice(0, MAX_VISIBLE);
+    });
     fresh.forEach((q) => setTimeout(() => setAlerts((prev) => prev.filter((a) => a.id !== q.id)), SHOW_MS));
 
     // Titre de l'onglet qui clignote (utile si le professeur projette une autre fenêtre).

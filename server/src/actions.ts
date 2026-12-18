@@ -37,7 +37,11 @@ export function applySignal(session: Session, studentId: string, level: SignalLe
 
 const MAX_QUESTIONS_PER_STUDENT = 50;
 
-export function addQuestion(session: Session, studentId: string, text: string): { ok: boolean; error?: string; id?: string } {
+export function addQuestion(
+  session: Session,
+  studentId: string,
+  text: string
+): { ok: boolean; error?: string; id?: string; duplicate?: boolean } {
   if (session.endedAt) return { ok: false, error: 'La séance est terminée.' };
   if (!session.students.has(studentId)) return { ok: false, error: 'Vous n’êtes pas connecté à la session.' };
   if (session.questions.filter((q) => q.studentId === studentId).length >= MAX_QUESTIONS_PER_STUDENT)
@@ -45,6 +49,10 @@ export function addQuestion(session: Session, studentId: string, text: string): 
   const clean = String(text ?? '').trim().replace(/\s+/g, ' ');
   if (clean.length < 3) return { ok: false, error: 'Votre question est un peu courte (3 caractères minimum).' };
   if (clean.length > 280) return { ok: false, error: 'Votre question est trop longue (280 caractères maximum).' };
+  // Réseau mobile instable : une même question renvoyée (reconnexion, double appui) n'est enregistrée qu'une fois.
+  const key = clean.toLowerCase();
+  const dup = session.questions.find((q) => q.studentId === studentId && q.text.toLowerCase() === key && Date.now() - q.at < 2 * 60 * 1000);
+  if (dup) return { ok: true, id: dup.id, duplicate: true };
   const id = newQuestionId();
   session.questions.push({
     id,

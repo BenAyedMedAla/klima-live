@@ -264,7 +264,7 @@ io.on('connection', (socket: S) => {
     if (!ctx) return ack?.({ ok: false, error: 'Vous n’êtes pas connecté à la session.' });
     const res = addQuestion(ctx.session, ctx.studentId, text);
     ack?.({ ok: res.ok, error: res.error });
-    if (!res.ok) return;
+    if (!res.ok || res.duplicate) return;
     if (res.id) getSimulator(ctx.session)?.onQuestionAdded(res.id);
     broadcast(ctx.session);
   });
