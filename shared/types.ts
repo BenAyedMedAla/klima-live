@@ -14,6 +14,8 @@ export interface StudentInfo {
   name: string;
   joinedAt: number;
   connected: boolean;
+  /** Étudiant de la classe simulée */
+  simulated?: boolean;
 }
 
 export interface SignalInfo {
@@ -168,6 +170,8 @@ export interface TeacherState {
   slideHeatmap: SlideHeat[];
   insights: InsightView[];
   sharedNote: SharedNote | null;
+  simulation: { active: boolean; count: number };
+  endedAt: number | null;
 }
 
 export interface StudentState {
@@ -181,6 +185,29 @@ export interface StudentState {
   activeQuiz: StudentQuizView | null;
   /** Explication partagée par le professeur pour la slide courante */
   sharedNote: SharedNote | null;
+  /** Renseigné quand la séance est terminée */
+  ended: { quizAnswered: number; quizCorrect: number; signalsGiven: number } | null;
+}
+
+// ---------- Récapitulatif de séance ----------
+
+export interface SessionRecap {
+  code: string;
+  course: Course;
+  createdAt: number;
+  endedAt: number | null;
+  durationMin: number;
+  participants: { real: number; simulated: number };
+  /** Part des couples (étudiant, slide parcourue) avec un ressenti */
+  signalParticipation: number;
+  questionsAsked: number;
+  quizzes: { played: number; correctRate: number | null };
+  insights: { detected: number; resolved: number };
+  hardestSlides: { slide: number; title: string; difficultyRate: number; respondents: number; mainConfusion?: string }[];
+  whatWorked: { slide: number; title: string; label: string; before: number; after: number }[];
+  slideDifficulty: { slide: number; difficultyRate: number; respondents: number }[];
+  unansweredQuestions: { text: string; slide: number; votes: number }[];
+  quizResults: { quizId: string; slide: number; question: string; answers: number; correctRate: number; dominantMisconception?: string }[];
 }
 
 export type Ack<T> = (res: T) => void;
@@ -197,6 +224,9 @@ export interface ClientToServerEvents {
   'teacher:shareInsight': (p: { insightId: string }) => void;
   'teacher:dismissInsight': (p: { insightId: string }) => void;
   'teacher:clearSharedNote': () => void;
+  'teacher:startSimulation': (p: { count: number }) => void;
+  'teacher:stopSimulation': () => void;
+  'teacher:endSession': () => void;
   'student:answerQuiz': (p: { optionId: string }) => void;
   'student:signal': (p: { level: SignalLevel }) => void;
   'student:question': (p: { text: string }, ack: Ack<{ ok: boolean; error?: string }>) => void;

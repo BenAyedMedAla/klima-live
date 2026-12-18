@@ -16,16 +16,20 @@ export default function Landing() {
   const [error, setError] = useState<string | null>(null);
   const [studentError, setStudentError] = useState<string | null>(null);
 
-  async function createSession() {
-    setCreating(true);
+  const [demoLoading, setDemoLoading] = useState(false);
+
+  async function createSession(demo = false) {
+    if (demo) setDemoLoading(true);
+    else setCreating(true);
     setError(null);
     try {
       const res = await emitAck<{ code?: string; error?: string }>((ack) => socket.emit('teacher:create', { courseId: COURSE_ID }, ack));
       if (!res.code) throw new Error(res.error);
-      navigate(`/teacher/${res.code}`);
+      navigate(demo ? `/teacher/${res.code}?demo=1` : `/teacher/${res.code}`);
     } catch {
       setError('Impossible de créer la session. Vérifiez que le serveur est lancé, puis réessayez.');
       setCreating(false);
+      setDemoLoading(false);
     }
   }
 
@@ -63,7 +67,27 @@ export default function Landing() {
           </div>
         </section>
 
-        <section className="mt-10 grid gap-6 md:grid-cols-2">
+        <section className="mt-10">
+          <button
+            type="button"
+            onClick={() => createSession(true)}
+            disabled={demoLoading}
+            className="group relative flex w-full items-center gap-5 overflow-hidden rounded-2xl bg-klima-white p-6 text-left shadow-soft ring-2 ring-klima-mint transition hover:-translate-y-0.5 hover:ring-klima-green focus-visible:outline-none focus-visible:ring-4 disabled:opacity-60 sm:p-7"
+          >
+            <span className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-klima-gradient opacity-40 blur-2xl" />
+            <span className="relative flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-klima-mint text-2xl text-klima-navy transition group-hover:scale-105" aria-hidden>
+              ▶
+            </span>
+            <span className="relative flex-1">
+              <span className="block font-mono text-xs uppercase tracking-wider text-klima-green">Découvrir en 2 minutes</span>
+              <span className="mt-1 block font-display text-3xl text-klima-navy">{demoLoading ? 'Préparation de la classe…' : 'Essayer la démo'}</span>
+              <span className="mt-1 block text-klima-muted">Une classe simulée de 25 étudiants, prête en 1 clic — avec un guide pas à pas.</span>
+            </span>
+            <span className="relative hidden font-semibold text-klima-navy sm:block" aria-hidden>→</span>
+          </button>
+        </section>
+
+        <section className="mt-6 grid gap-6 md:grid-cols-2">
           <Card className="flex flex-col p-8">
             <span className="font-mono text-xs uppercase tracking-wider text-klima-blue">Professeur</span>
             <h2 className="mt-2 text-3xl">Je suis professeur</h2>
@@ -71,7 +95,7 @@ export default function Landing() {
               Lancez une session pour le cours <strong className="text-klima-navy">Finance durable — Article 29 LEC</strong>. Vous obtiendrez un code et un QR code à projeter.
             </p>
             <div className="mt-auto pt-8">
-              <Button onClick={createSession} disabled={creating} className="w-full py-4 text-base">
+              <Button onClick={() => createSession()} disabled={creating} className="w-full py-4 text-base">
                 {creating ? 'Création de la session…' : 'Lancer une session'}
               </Button>
               {error && <p className="mt-3 text-sm text-signal-lost">{error}</p>}

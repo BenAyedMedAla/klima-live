@@ -278,7 +278,7 @@ function evaluateSlide(d: SlideData, kb: Knowledge): Insight[] {
         type: 'at_ease',
         severity: 'success',
         title: g.title,
-        observation: g.observation,
+        observation: total ? g.observation : 'La grande majorité de la classe indique comprendre cette slide.',
         evidence,
         action: g.action,
         suggestion: g.suggestion,

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { QRCodeSVG } from 'qrcode.react';
 import type { TeacherState } from '@shared/types';
 import { socket } from '../lib/socket';
@@ -14,6 +14,8 @@ import { QuestionsPanel } from '../components/teacher/QuestionsPanel';
 import { QuizPanel } from '../components/teacher/QuizPanel';
 import { InsightCard } from '../components/teacher/InsightCard';
 import { useTitleFlash } from '../lib/useTitleFlash';
+import { DemoGuide } from '../components/teacher/DemoGuide';
+import { ConfirmModal } from '../components/ConfirmModal';
 
 export default function TeacherPage() {
   const code = (useParams().code ?? '').toUpperCase();
@@ -23,6 +25,22 @@ export default function TeacherPage() {
   const [pages, setPages] = useState(0);
   // null = automatique (replié dès qu'un étudiant a rejoint)
   const [qrOpen, setQrOpen] = useState<boolean | null>(null);
+  const [confirmEnd, setConfirmEnd] = useState(false);
+  const navigate = useNavigate();
+  const demo = useSearchParams()[0].get('demo') === '1';
+  const demoStarted = useRef(false);
+
+  // Mode démo : lance la classe simulée une seule fois.
+  useEffect(() => {
+    if (!demo || !state || demoStarted.current || state.endedAt) return;
+    demoStarted.current = true;
+    if (!state.simulation.active) socket.emit('teacher:startSimulation', { count: 25 });
+  }, [demo, state]);
+
+  // Séance terminée : direction le récapitulatif.
+  useEffect(() => {
+    if (state?.endedAt) navigate(`/teacher/${code}/recap`, { replace: true });
+  }, [state?.endedAt, code, navigate]);
 
   // (Re)rejoint la session à chaque connexion du socket.
   useEffect(() => {
@@ -87,7 +105,14 @@ export default function TeacherPage() {
   const joinUrl = `${window.location.origin}/join/${code}`;
   const showQr = qrOpen ?? state.students.length === 0;
   const online = state.students.filter((s) => s.connected).length;
-  const students = [...state.students].sort((a, b) => Number(b.connected) - Number(a.connected) || a.name.localeCompare(b.name));
+  const simulatedOnline = state.students.filter((s) => s.connected && s.simulated).length;
+  const students = [...state.students].sort(
+    (a, b) =>
+      Number(!!a.simulated) - Number(!!b.simulated) ||
+      Number(b.connected) - Number(a.connected) ||
+      a.name.localeCompare(b.name, 'fr')
+  );
+  const simActive = state.simulation.active;
 
   return (
     <div className="flex h-screen flex-col overflow-hidden">
@@ -97,7 +122,22 @@ export default function TeacherPage() {
           <span className="hidden h-6 w-px bg-klima-line md:block" />
           <span className="hidden text-sm font-medium text-klima-navy md:block">{state.course.title}</span>
         </div>
-        <ConnectionPill connected={connected} />
+        <div className="flex items-center gap-2">
+          <ConnectionPill connected={connected} />
+          <Button
+            variant="ghost"
+            className="px-3 py-2 text-xs"
+            aria-pressed={simActive}
+            title={simActive ? 'Arrêter la classe simulée' : 'Lancer une classe simulée de 25 étudiants'}
+            onClick={() => socket.emit(simActive ? 'teacher:stopSimulation' : 'teacher:startSimulation', { count: 25 })}
+          >
+            <span className={`h-2 w-2 rounded-full ${simActive ? 'animate-pulse bg-klima-mint ring-2 ring-klima-mint/40' : 'bg-klima-line'}`} aria-hidden />
+            Simulation{simActive ? ' active' : ''}
+          </Button>
+          <Button className="px-3 py-2 text-xs" onClick={() => setConfirmEnd(true)}>
+            Terminer la séance
+          </Button>
+        </div>
       </header>
 
       <div className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-[minmax(0,65fr)_minmax(320px,35fr)]">
@@ -169,7 +209,8 @@ export default function TeacherPage() {
             <div className="flex items-baseline justify-between">
               <h2 id="students-title" className="text-xl">Étudiants</h2>
               <span className="font-mono text-sm text-klima-muted">
-                <span className="text-2xl font-medium text-klima-navy">{online}</span> connecté{online > 1 ? 's' : ''}
+                <span className="text-2xl font-medium text-klima-navy">{online}</span> étudiant{online > 1 ? 's' : ''}
+                {simulatedOnline > 0 && <> dont {simulatedOnline} simulé{simulatedOnline > 1 ? 's' : ''}</>}
               </span>
             </div>
             {students.length === 0 ? (
@@ -177,9 +218,10 @@ export default function TeacherPage() {
             ) : (
               <ul className="mt-3 flex flex-wrap gap-2">
                 {students.map((s) => (
-                  <li key={s.id} className={`inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-sm ring-1 ring-klima-line ${s.connected ? 'text-klima-navy' : 'text-klima-muted'}`}>
+                  <li key={s.id} className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-sm ring-1 ring-klima-line ${s.connected ? 'text-klima-navy' : 'text-klima-muted'}`}>
                     <span className={`h-2 w-2 rounded-full ${s.connected ? 'bg-signal-ok' : 'bg-klima-line'}`} aria-label={s.connected ? 'connecté' : 'déconnecté'} />
                     {s.name}
+                    {s.simulated && <span className="rounded bg-klima-bg px-1 font-mono text-[10px] text-klima-muted">simulé</span>}
                   </li>
                 ))}
               </ul>
@@ -188,6 +230,19 @@ export default function TeacherPage() {
 
         </aside>
       </div>
+
+      {demo && <DemoGuide state={state} onGoto={goto} />}
+      <ConfirmModal
+        open={confirmEnd}
+        title="Terminer la séance ?"
+        message="Les étudiants verront un écran de fin avec leur bilan, et vous accéderez au récapitulatif de la séance. Cette action est définitive."
+        confirmLabel="Terminer la séance"
+        onCancel={() => setConfirmEnd(false)}
+        onConfirm={() => {
+          setConfirmEnd(false);
+          socket.emit('teacher:endSession');
+        }}
+      />
     </div>
   );
 }

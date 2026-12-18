@@ -25,7 +25,9 @@ export default function StudentPage() {
   // Rejoint automatiquement si le prénom vient de l'accueil ou de cet onglet (rechargement).
   const autoName = (location.state as { name?: string } | null)?.name ?? loadTabStudent(code)?.name ?? '';
   // Sinon, on pré-remplit avec le dernier prénom utilisé sur cet appareil.
-  const [name, setName] = useState(autoName || loadStudent(code)?.name || '');
+  // Prénom déjà utilisé sur cet appareil : proposé en un clic, jamais pré-rempli dans le champ.
+  const remembered = autoName ? null : loadStudent(code)?.name || null;
+  const [name, setName] = useState('');
   const [joinedName, setJoinedName] = useState<string | null>(autoName || null);
   const [state, setState] = useState<StudentState | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -93,11 +95,46 @@ export default function StudentPage() {
           <form onSubmit={submit} className="mt-6 space-y-4">
             <div>
               <label className="label" htmlFor="name">Votre prénom</label>
-              <input id="name" className="input" autoFocus value={name} maxLength={40} placeholder="Camille" onFocus={(e) => { const el = e.target; setTimeout(() => el.select(), 0); }} onChange={(e) => setName(e.target.value)} />
+              <input id="name" className="input" autoFocus value={name} maxLength={40} placeholder="Camille" onChange={(e) => setName(e.target.value)} />
             </div>
             <Button type="submit" variant="accent" className="w-full py-4 text-base">Rejoindre le cours</Button>
+            {remembered && (
+              <Button type="button" variant="ghost" className="w-full" onClick={() => setJoinedName(remembered)}>
+                Continuer en tant que {remembered}
+              </Button>
+            )}
             {error && <p className="text-sm text-signal-lost">{error}</p>}
           </form>
+        </Card>
+      </div>
+    );
+  }
+
+  if (state?.ended) {
+    const e = state.ended;
+    return (
+      <div className="flex min-h-screen items-center justify-center p-5">
+        <Card className="w-full max-w-sm p-7 text-center">
+          <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full bg-klima-mintSoft text-2xl text-klima-greenDark" aria-hidden>
+            ✓
+          </div>
+          <h1 className="text-3xl">Séance terminée — merci !</h1>
+          <p className="mt-2 text-klima-muted">Merci {state.me.name} pour votre participation à « {state.course.title} ».</p>
+          <dl className="mt-6 grid grid-cols-3 gap-2 text-center">
+            <div className="rounded-xl bg-klima-bg p-3">
+              <dt className="text-[11px] text-klima-muted">Ressentis</dt>
+              <dd className="font-mono text-2xl text-klima-navy">{e.signalsGiven}</dd>
+            </div>
+            <div className="rounded-xl bg-klima-bg p-3">
+              <dt className="text-[11px] text-klima-muted">Quiz répondus</dt>
+              <dd className="font-mono text-2xl text-klima-navy">{e.quizAnswered}</dd>
+            </div>
+            <div className="rounded-xl bg-klima-bg p-3">
+              <dt className="text-[11px] text-klima-muted">Bonnes réponses</dt>
+              <dd className="font-mono text-2xl text-klima-navy">{e.quizCorrect}</dd>
+            </div>
+          </dl>
+          <p className="mt-6 text-sm text-klima-muted">À bientôt chez Klima School 🌱</p>
         </Card>
       </div>
     );

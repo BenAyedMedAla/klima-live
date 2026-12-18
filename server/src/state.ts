@@ -20,6 +20,7 @@ export interface Student {
   name: string;
   joinedAt: number;
   connected: boolean;
+  simulated?: boolean;
 }
 
 export interface Signal {
@@ -54,6 +55,12 @@ export interface Session {
   /** Insights visibles, recalculés à chaque changement d'état (refreshInsights) */
   insights: InsightView[];
   sharedNote: SharedNote | null;
+  /** Slides affichées pendant la séance (taux de participation) */
+  visitedSlides: Set<number>;
+  /** Slides sur lesquelles une clarification a été partagée */
+  sharedSlides: Set<number>;
+  simulation: { active: boolean; count: number };
+  endedAt: number | null;
 }
 
 export interface ActiveQuiz {
@@ -117,6 +124,10 @@ export function createSession(courseId: string): Session {
     insightStatus: new Map(),
     insights: [],
     sharedNote: null,
+    visitedSlides: new Set([1]),
+    sharedSlides: new Set(),
+    simulation: { active: false, count: 0 },
+    endedAt: null,
   };
   sessions.set(session.code, session);
   return session;
@@ -161,6 +172,8 @@ export function serializeForTeacher(session: Session): TeacherState {
     slideHeatmap: computeHeatmap(signals),
     insights: session.insights,
     sharedNote: session.sharedNote,
+    simulation: { ...session.simulation },
+    endedAt: session.endedAt,
   };
 }
 
@@ -186,7 +199,21 @@ export function serializeForStudent(session: Session, studentId: string): Studen
     })),
     activeQuiz: studentQuizView(session, studentId),
     sharedNote: session.sharedNote?.slide === session.currentSlide ? session.sharedNote : null,
+    ended: session.endedAt ? studentSummary(session, studentId) : null,
   };
+}
+
+function studentSummary(session: Session, studentId: string) {
+  let quizAnswered = 0;
+  let quizCorrect = 0;
+  for (const run of session.quizHistory) {
+    const a = run.answers.get(studentId);
+    if (!a) continue;
+    quizAnswered++;
+    if (findQuiz(getKnowledge(session.courseId), run.quizId)?.quiz.options.find((o) => o.id === a)?.correct) quizCorrect++;
+  }
+  const signalsGiven = [...session.signals.values()].filter((s) => s.studentId === studentId).length;
+  return { quizAnswered, quizCorrect, signalsGiven };
 }
 
 // ---------------- Quiz ----------------
@@ -341,6 +368,7 @@ export function shareInsight(session: Session, insightId: string): boolean {
   const insight = entry.snapshot;
   const { rate } = slideDifficulty(session, insight.slide);
   entry.status = 'shared';
+  session.sharedSlides.add(insight.slide);
   entry.difficultyAtShare = rate;
   entry.sharedAt = Date.now();
   const kb = getKnowledge(session.courseId);

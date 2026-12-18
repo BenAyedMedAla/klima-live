@@ -6,12 +6,14 @@ import { fileURLToPath } from 'node:url';
 import { Server, type Socket } from 'socket.io';
 import type { ClientToServerEvents, ServerToClientEvents } from '../../shared/types';
 import { COURSES, getCourse } from './courses';
+import { addQuestion, answerQuiz, applySignal, gotoSlide, toggleUpvote } from './actions';
+import { getSimulator, startSimulation, stopSimulation } from './simulator';
+import { computeRecap } from './recap';
 import {
   closeQuiz,
   createSession,
   dismissInsight,
   launchQuiz,
-  newQuestionId,
   refreshInsights,
   shareInsight,
   newStudentId,
@@ -43,17 +45,41 @@ app.get('/api/sessions/:code', (req, res) => {
   res.json({ code: session.code, course: getCourse(session.courseId) });
 });
 
+app.get('/api/sessions/:code/recap', (req, res) => {
+  const session = sessions.get(normalizeCode(req.params.code));
+  if (!session) return res.status(404).json({ error: 'Session introuvable' });
+  res.json(computeRecap(session));
+});
+
 const teacherRoom = (code: string) => `teacher:${code}`;
 const studentsRoom = (code: string) => `students:${code}`;
 
 /** Diffuse l'état à tout le monde après chaque changement. */
 async function broadcast(session: Session) {
+  const pending = pendingBroadcasts.get(session.code);
+  if (pending) {
+    clearTimeout(pending);
+    pendingBroadcasts.delete(session.code);
+  }
   refreshInsights(session);
   io.to(teacherRoom(session.code)).emit('teacher:state', serializeForTeacher(session));
   const sockets = await io.in(studentsRoom(session.code)).fetchSockets();
   for (const s of sockets) {
     if (s.data.studentId) s.emit('student:state', serializeForStudent(session, s.data.studentId));
   }
+}
+
+/** Diffusion groupée (~60 ms) : utilisée par la classe simulée pour éviter 25 recalculs à la suite. */
+const pendingBroadcasts = new Map<string, ReturnType<typeof setTimeout>>();
+function broadcastSoon(session: Session) {
+  if (pendingBroadcasts.has(session.code)) return;
+  pendingBroadcasts.set(
+    session.code,
+    setTimeout(() => {
+      pendingBroadcasts.delete(session.code);
+      broadcast(session);
+    }, 60)
+  );
 }
 
 function teacherSession(socket: S): Session | undefined {
@@ -90,12 +116,8 @@ io.on('connection', (socket: S) => {
 
   socket.on('teacher:goto', ({ slide }) => {
     const session = teacherSession(socket);
-    if (!session) return;
-    const max = session.totalSlides || 1;
-    const next = Math.min(Math.max(1, Math.round(Number(slide) || 1)), max);
-    if (next === session.currentSlide) return;
-    session.currentSlide = next;
-    session.sharedNote = null; // l'explication partagée accompagne une slide
+    if (!session || !gotoSlide(session, slide)) return;
+    getSimulator(session)?.onSlideChange();
     broadcast(session);
   });
 
@@ -109,6 +131,26 @@ io.on('connection', (socket: S) => {
     broadcast(session);
   });
 
+  socket.on('teacher:startSimulation', ({ count }) => {
+    const session = teacherSession(socket);
+    if (session && startSimulation(session, Number(count) || 25, broadcastSoon)) broadcast(session);
+  });
+
+  socket.on('teacher:stopSimulation', () => {
+    const session = teacherSession(socket);
+    if (session && stopSimulation(session)) broadcast(session);
+  });
+
+  socket.on('teacher:endSession', () => {
+    const session = teacherSession(socket);
+    if (!session || session.endedAt) return;
+    stopSimulation(session);
+    closeQuiz(session);
+    session.sharedNote = null;
+    session.endedAt = Date.now();
+    broadcast(session);
+  });
+
   socket.on('student:join', ({ code, name, studentId }, ack) => {
     const session = sessions.get(normalizeCode(code));
     if (!session) return ack({ ok: false, error: 'Session introuvable' });
@@ -117,8 +159,10 @@ io.on('connection', (socket: S) => {
     const existingId =
       studentId ?? (socket.data.role === 'student' && socket.data.code === session.code ? socket.data.studentId : undefined);
     let student = existingId ? session.students.get(existingId) : undefined;
+    if (student?.simulated) student = undefined; // un vrai navigateur ne prend jamais l'identité d'un bot
     if (!student) {
       if (!cleanName) return ack({ ok: false, error: 'Merci d’indiquer votre prénom' });
+      if (session.endedAt) return ack({ ok: false, error: 'Cette séance est terminée.' });
       student = { id: newStudentId(), name: cleanName, joinedAt: Date.now(), connected: true };
       session.students.set(student.id, student);
     } else {
@@ -141,7 +185,9 @@ io.on('connection', (socket: S) => {
 
   socket.on('teacher:launchQuiz', ({ quizId }) => {
     const session = teacherSession(socket);
-    if (session && launchQuiz(session, String(quizId))) broadcast(session);
+    if (!session || session.endedAt || !launchQuiz(session, String(quizId))) return;
+    getSimulator(session)?.onQuizLaunched();
+    broadcast(session);
   });
 
   socket.on('teacher:revealQuiz', () => {
@@ -160,7 +206,9 @@ io.on('connection', (socket: S) => {
 
   socket.on('teacher:shareInsight', ({ insightId }) => {
     const session = teacherSession(socket);
-    if (session && shareInsight(session, String(insightId))) broadcast(session);
+    if (!session || !shareInsight(session, String(insightId))) return;
+    if (session.sharedNote) getSimulator(session)?.onInsightShared(session.sharedNote.slide);
+    broadcast(session);
   });
 
   socket.on('teacher:dismissInsight', ({ insightId }) => {
@@ -177,49 +225,27 @@ io.on('connection', (socket: S) => {
 
   socket.on('student:answerQuiz', ({ optionId }) => {
     const ctx = studentCtx(socket);
-    const quiz = ctx?.session.activeQuiz;
-    if (!ctx || !quiz || quiz.revealed || !quiz.options.some((o) => o.id === optionId)) return;
-    quiz.answers.set(ctx.studentId, optionId);
-    broadcast(ctx.session);
+    if (ctx && answerQuiz(ctx.session, ctx.studentId, String(optionId))) broadcast(ctx.session);
   });
 
   socket.on('student:signal', ({ level }) => {
     const ctx = studentCtx(socket);
-    if (!ctx || !['ok', 'unsure', 'lost'].includes(level)) return;
-    const { session, studentId } = ctx;
-    const key = `${studentId}:${session.currentSlide}` as const;
-    // Renvoyer le même niveau l'annule (bascule).
-    if (session.signals.get(key)?.level === level) session.signals.delete(key);
-    else session.signals.set(key, { studentId, slide: session.currentSlide, level, at: Date.now() });
-    broadcast(session);
+    if (ctx && applySignal(ctx.session, ctx.studentId, level, true)) broadcast(ctx.session);
   });
 
   socket.on('student:question', ({ text }, ack) => {
     const ctx = studentCtx(socket);
     if (!ctx) return ack?.({ ok: false, error: 'Vous n’êtes pas connecté à la session.' });
-    const clean = String(text ?? '').trim().replace(/\s+/g, ' ');
-    if (clean.length < 3) return ack?.({ ok: false, error: 'Votre question est un peu courte (3 caractères minimum).' });
-    if (clean.length > 280) return ack?.({ ok: false, error: 'Votre question est trop longue (280 caractères maximum).' });
-    ctx.session.questions.push({
-      id: newQuestionId(),
-      text: clean,
-      slide: ctx.session.currentSlide,
-      studentId: ctx.studentId,
-      votes: new Set(),
-      answered: false,
-      at: Date.now(),
-    });
-    ack?.({ ok: true });
+    const res = addQuestion(ctx.session, ctx.studentId, text);
+    ack?.({ ok: res.ok, error: res.error });
+    if (!res.ok) return;
+    if (res.id) getSimulator(ctx.session)?.onQuestionAdded(res.id);
     broadcast(ctx.session);
   });
 
   socket.on('student:upvote', ({ questionId }) => {
     const ctx = studentCtx(socket);
-    const q = ctx?.session.questions.find((x) => x.id === questionId);
-    if (!ctx || !q || q.studentId === ctx.studentId) return;
-    if (q.votes.has(ctx.studentId)) q.votes.delete(ctx.studentId);
-    else q.votes.add(ctx.studentId);
-    broadcast(ctx.session);
+    if (ctx && toggleUpvote(ctx.session, ctx.studentId, String(questionId))) broadcast(ctx.session);
   });
 
   socket.on('disconnect', async () => {

@@ -82,7 +82,8 @@ function Primary({
         {resolved ? 'Clarification efficace ✓' : insight.title}
       </h2>
       <p className="mt-1 text-sm text-klima-muted">
-        Slide {insight.slide} · {insight.slideTitle}
+        Slide {insight.slide}
+        {insight.slideTitle !== `Slide ${insight.slide}` && <> · {insight.slideTitle}</>}
       </p>
 
       {(insight.status === 'shared' || resolved) && <BeforeAfter insight={insight} />}
@@ -203,7 +204,9 @@ export function InsightCard({
                     }`}
                   />
                   <span className="font-mono text-xs text-klima-muted">Slide {i.slide}</span>
-                  <span className="min-w-0 flex-1 truncate text-klima-ink">{TYPE_LABEL[i.type]} — {i.title}</span>
+                  <span className="min-w-0 flex-1 truncate text-klima-ink">
+                    {i.title.startsWith(TYPE_LABEL[i.type].slice(0, 8)) ? i.title : `${TYPE_LABEL[i.type]} — ${i.title}`}
+                  </span>
                 </button>
               </li>
             ))}
